@@ -898,7 +898,7 @@ function profileHTML(){
    <button class="ghost" data-act="import">📥 Fortschritt wiederherstellen</button>
    <button class="ghost" data-act="treset">↩️ Heutigen Fortschritt zurücksetzen</button>
    <button class="ghost danger" data-act="reset">🔄 Gesamten Fortschritt zurücksetzen</button></div>
-  <p class="muted small" style="text-align:center">Nihongo Dojo · Version 7.6${hasVoice()?'':' · ⚠︎ Keine japanische Stimme gefunden'}</p>`;
+  <p class="muted small" style="text-align:center">Nihongo Dojo · Version 7.7${hasVoice()?'':' · ⚠︎ Keine japanische Stimme gefunden'}</p>`;
 }
 
 // ---------- Modals ----------
@@ -2470,6 +2470,20 @@ function genRoute(r){
 }
 const TRN=['Schüler','Wanderin','Angler','Gärtnerin','Bergsteiger','Studentin','Koch','Sängerin','Ninja-Fan'];
 const TRJP=['がくせい','ハイカー','つりびと','にわし','やまおとこ','だいがくせい','コック','かしゅ','にんじゃずき'];
+const TRDLG=[
+ [['やあ！テスト まえ なんだ。','Hey! Ich habe bald eine Prüfung.'],['しょうぶ して くれる？','Kämpfst du gegen mich? Das wäre gutes Training!'],['まけた… もっと べんきょう しなきゃ。','Verloren… ich muss mehr lernen.'],['まいにち 10ぷん、それが コツ だよ。','Jeden Tag 10 Minuten – das ist der Trick.']],
+ [['こんにちは！いい てんき ですね。','Hallo! Schönes Wetter heute, oder?'],['やまに のぼる まえに、ウォーミングアップ！','Bevor ich auf den Berg steige: Aufwärmen!'],['ふう… つかれた！','Puh… ich bin erschöpft!'],['やま は Berg、かわ は Fluss だよ。','yama heißt Berg, kawa heißt Fluss.']],
+ [['しーっ！さかなが にげる！','Pssst! Sonst hauen die Fische ab!'],['…まあ いいか。しょうぶ だ！','…Na gut. Dann kämpfen wir eben!'],['きょうは つれない ひ だ…','Heute beißt einfach nichts…'],['さかな = Fisch。つり = Angeln。','sakana = Fisch, tsuri = Angeln.']],
+ [['おはな、きれい でしょう？','Die Blumen sind schön, nicht wahr?'],['わたしの もじモンも そだてたの。みて！','Meine Schreibmon habe ich auch großgezogen. Schau!'],['まあ！つよいのね。','Oh! Du bist aber stark.'],['はな は Blume、はなび は Feuerwerk よ。','hana = Blume, hanabi = Feuerwerk.']],
+ [['おう！げんき だな！','Hey! Du bist ja voller Energie!'],['ちからくらべ しよう！','Lass uns unsere Kräfte messen!'],['がはは！まいった！','Haha! Ich gebe auf!'],['「がんばって」は „Gib dein Bestes!“','„ganbatte“ heißt: Gib dein Bestes!']],
+ [['あ、にほんご べんきょう してるの？','Oh, lernst du auch Japanisch?'],['わたしも！どっちが つよいか、しょうぶ！','Ich auch! Mal sehen, wer stärker ist!'],['すごい！じょうず だね。','Wow! Du bist richtig gut.'],['わからない ことば は、なんども きいてね。','Unbekannte Wörter: einfach immer wieder anhören.']],
+ [['いらっしゃい！おなか すいた？','Willkommen! Hast du Hunger?'],['しょうぶ の あとで、ラーメン を どうぞ！','Nach dem Kampf gibt es Ramen!'],['ごちそうさま… いや、まけた！','Danke fürs Essen… äh, ich meine: verloren!'],['「いただきます」は vor dem Essen、「ごちそうさま」は danach。','itadakimasu sagt man vor dem Essen, gochisousama danach.']],
+ [['ら・ら・ら〜♪','La-la-la~♪'],['わたしの うた で げんきに なって！','Mein Lied macht dich munter – kämpf mit mir!'],['あら、こえが でない…','Oh, mir bleibt die Stimme weg…'],['うた = Lied、うたう = singen。','uta = Lied, utau = singen.']],
+ [['しゅっ！にんじゃ さんじょう！','Zack! Der Ninja ist da!'],['かげの わざ を みせて やる！','Ich zeige dir meine Schattentechnik!'],['ドロン…！','Puff… (verschwindet in einer Rauchwolke)'],['「しのぶ」は „sich verbergen“。','shinobu heißt sich verbergen.']]];
+const GPUR='#7A5BD6';
+function advChoice(title,txt,yesLbl,onYes){AV.choiceYes=onYes;modal(`<h3>${title}</h3><p>${txt}</p><button class="primary" data-act="advyes">${yesLbl}</button><button class="ghost" data-act="close">Lieber später</button>`);}
+function drawMark(c,x,y,ch){const t=performance.now()/260,b=Math.round(Math.sin(t)*1.2),cx=x*16+8,cy=y*16-9+b;c.fillStyle='#2A1A3E';c.fillRect(cx-5,cy-6,10,11);c.fillRect(cx-1,cy+5,3,2);c.fillStyle=GPUR;c.fillRect(cx-4,cy-5,8,9);c.fillStyle='#B9A6F0';c.fillRect(cx-4,cy-5,8,1);c.fillStyle='#FFFFFF';
+  if(ch==='!'){c.fillRect(cx-1,cy-3,2,4);c.fillRect(cx-1,cy+2,2,1);}else{c.fillRect(cx-2,cy-3,4,1);c.fillRect(cx+1,cy-2,1,2);c.fillRect(cx-1,cy,2,1);c.fillRect(cx-1,cy+2,2,1);}}
 const AREAS=[];
 for(let i=0;i<TOWNS.length;i++){
   AREAS.push({kind:'town',i,id:'t'+i,map:TOWN_MAP.slice(),north:i<TOWNS.length-1?'r'+(i+1):null,south:i>0?'r'+i:null});
@@ -2542,9 +2556,10 @@ function advBump(a,x,y){const t=tileAt(a,x,y),A=S.adv;
       return advSay([[rand(['ちょっと しつもん！','ねえねえ！','すみません！']),'Darf ich dich etwas fragen? Wenn du richtig antwortest, bekommst du etwas!']],()=>advQuiz('💬 Frage eines Dorfbewohners',tp,ok=>{if(ok){S.yen=(S.yen||0)+y0;save();advSay([['ありがとう！',`Super, das stimmt! Du bekommst ${y0} 円.`]]);}else advSay([['ざんねん…','Schade! Morgen frage ich dich wieder. 😊']]);}));}
     const k=(a.i*3+x+y)%TIPS.length;return advSayS(a,[[TIPS[k][0],TIPS[k][1]]]);}
   const tr=a.trainers&&a.trainers.find(q=>q.x===x&&q.y===y);
-  if(tr){const key=a.id+'t'+tr.k;if(A.beat[key])return advSay([[`${TRJP[(a.i+tr.k)%TRJP.length]}: またね！`,'Bis bald! Du bist echt stark.']]);
-    if(!A.party.some(m=>m.hp>0))return advSay([['Deine Schreibmon sind erschöpft.','Ruh dich erst im Rasthaus aus.']]);
-    return advSay([[`${TRJP[(a.i+tr.k)%TRJP.length]}: しょうぶだ！`,`${TRN[(a.i+tr.k)%TRN.length]}: Lass uns kämpfen! (しょうぶ = Duell)`]],()=>advBattle({trainer:key,name:TRJP[(a.i+tr.k)%TRJP.length],team:tr.team.map(f=>mkMon(f,tr.lv)),t:a.i,prize:20+a.i*8}));}
+  if(tr){const key=a.id+'t'+tr.k,ty=(a.i+tr.k)%TRJP.length,nm=TRJP[ty],D=TRDLG[ty%TRDLG.length],L=(l)=>[`${nm}: ${l[0]}`,`${TRN[ty]}: ${l[1]}`];
+    if(A.beat[key])return advSay([L(D[3])]);
+    if(!A.party.some(m=>m.hp>0))return advSay([L(D[0]),['…','Deine Schreibmon sind erschöpft. Ruh dich erst im Rasthaus aus.']]);
+    return advSay([L(D[0]),L(D[1])],()=>advChoice(`⚔️ ${nm} (${TRN[ty]})`,`möchte gegen dich kämpfen. Team: ${tr.team.length} Schreibmon · Lv. ${tr.lv}`,'⚔️ Kämpfen! (しょうぶ！)',()=>advBattle({trainer:key,name:nm,team:tr.team.map(f=>mkMon(f,tr.lv)),t:a.i,prize:20+a.i*8,lose:L(D[2])})));}
   if(a.grunt&&a.gx===x&&a.gy===y&&!A.beat[a.id+'g'])return advGrunt(a);
 }
 function advGrunt(a){const A=S.adv;if(!A.party.some(m=>m.hp>0))return advSay([['もじくい: へへへ…','Komm wieder, wenn deine Schreibmon fit sind!']]);
@@ -2643,6 +2658,10 @@ function advLoop(now){
   if(a.trainers)for(const tr of a.trainers)gbDrawChar(x2,Object.assign({kind:'trainer'},gbNpc(a.i*5+tr.k*3+1)),tr.x*TS,tr.y*TS,'d',0);
   if(a.grunt&&!A.beat[a.id+'g']&&a.gx!=null)gbDrawChar(x2,{cap:true,capc:'3',body:'3'},a.gx*TS,a.gy*TS,'d',0);
   for(let y=0;y<15;y++)for(let x=0;x<15;x++)if(tileAt(a,x,y)==='n')gbDrawChar(x2,gbNpc(hsh(x,y,a.i)%97),x*TS,y*TS,ATLAS?'d':(idle?'d':'l'),0);
+  const MK=()=>{if(!AV.dlg&&!AV.battle){if(a.trainers)for(const tr of a.trainers)if(!A.beat[a.id+'t'+tr.k])drawMark(x2,tr.x,tr.y,'!');
+    if(a.grunt&&!A.beat[a.id+'g']&&a.gx!=null)drawMark(x2,a.gx,a.gy,'!');
+    if(a.kind==='town'&&A.party.length){A.talk=A.talk||{};const d=advDay();for(let y=0;y<15;y++)for(let x=0;x<15;x++)if(tileAt(a,x,y)==='n'&&A.talk[a.id+':'+x+','+y]!==d)drawMark(x2,x,y,'?');}
+    if(a.kind==='in')for(const n of a.npcs){if((n.role==='gym'&&!A.badges.includes(AREA[a.town].i))||((n.role==='hg1'||n.role==='hg2')&&!A.beat['h'+n.role])||(n.role==='beni'&&!A.beat.beni)||(n.role==='hana'&&!A.party.length))drawMark(x2,n.x,n.y,'!');}}};
   {const L=advLegHere(a);if(L){const im=monImgObj(150+L.k),cx=L.x*16+8,by=L.y*16+15,t=performance.now()/300;x2.fillStyle=`rgba(${L.k?'120,80,200':'255,230,120'},${.25+.15*Math.sin(t)})`;x2.beginPath();x2.ellipse(cx,by-6,13,9,0,0,7);x2.fill();
     if(im){const h=30,w=Math.min(40,im.width*h/im.height);x2.drawImage(im,cx-w/2,by-h+Math.sin(t)*1.2,w,h);}else{x2.fillStyle='#000';x2.font='16px sans-serif';x2.textAlign='center';x2.textBaseline='alphabetic';x2.fillText(MON[150+L.k].emo,cx,by-2);}}}
   if(AV.tmpNpc&&a.kind!=='in')gbDrawChar(x2,AV.tmpNpc,AV.tmpNpc.x*TS,AV.tmpNpc.y*TS,AV.tmpNpc.dir,0);
@@ -2658,6 +2677,7 @@ function advLoop(now){
   const pul=(Math.sin(performance.now()/260)+1)/2;for(const f of advFinds(a)){const cx=f.x*16+8,cy=f.y*16+9;x2.fillStyle=`rgba(255,230,120,${.25+pul*.3})`;x2.beginPath();x2.arc(cx,cy,6+pul*2,0,7);x2.fill();
     x2.fillStyle='#2A1A14';x2.beginPath();x2.arc(cx,cy,4.6,0,7);x2.fill();x2.fillStyle=S.adv.mono?'#E8E8E0':'#FFD34A';x2.beginPath();x2.arc(cx,cy,3.6,0,7);x2.fill();x2.fillStyle='#FFFFFF';x2.fillRect(cx-2,cy-2.5,1.5,1.5);
     x2.fillStyle='#2A1A14';x2.font='bold 5px sans-serif';x2.textAlign='center';x2.textBaseline='middle';x2.fillText(f.ch,cx,cy+.5);}
+  MK();
   if(a.kind!=='in'){const ph=dayPhase();if(ph!=='day'){x2.setTransform(1,0,0,1,0,0);x2.fillStyle=ph==='night'?(S.adv.mono?'rgba(0,0,0,.32)':'rgba(12,22,80,.38)'):(S.adv.mono?'rgba(0,0,0,.12)':'rgba(255,120,40,.14)');x2.fillRect(0,0,c.width,c.height);
     if(ph==='night'){const g=x2.createRadialGradient((px+8-camX)*sc,(py+8-camY)*sc,4*sc,(px+8-camX)*sc,(py+8-camY)*sc,40*sc);g.addColorStop(0,'rgba(255,240,200,.18)');g.addColorStop(1,'rgba(255,240,200,0)');x2.fillStyle=g;x2.fillRect(0,0,c.width,c.height);}}}
   AV.raf=requestAnimationFrame(advLoop);
@@ -3071,7 +3091,7 @@ function advLevel(m,lines){let up=false;while(m.xp>=needXp(m.lv)&&m.lv<60){m.xp-
   if(up)lines.push(`⬆️ ${monInfo(m).jp} erreicht Level ${m.lv}!`);}
 function advEnd(won){const B=AV.battle,A=S.adv;AV.battle=null;AV.tmpNpc=null;if(B&&B.tower&&won){A.tw.cur++;A.tw.best=Math.max(A.tw.best,A.tw.cur);A.party.forEach(m=>m.hp=monMax(m));}if(B&&B.legend!=null&&won){A.leg=A.leg||{};A.leg[B.legend]=A.caught[150+B.legend]?'c':advDay();}
   const after=[];
-  if(won&&!B.wild){A.beat[B.trainer||('gym'+B.gym)]=true;S.yen=(S.yen||0)+(B.prize||0);after.push([`${B.name}: まけた…`,`Du gewinnst ${B.prize} 円!`]);
+  if(won&&!B.wild){A.beat[B.trainer||('gym'+B.gym)]=true;S.yen=(S.yen||0)+(B.prize||0);after.push(B.lose?[B.lose[0],B.lose[1]+` · Du gewinnst ${B.prize} 円!`]:[`${B.name}: まけた…`,`Du gewinnst ${B.prize} 円!`]);
     if(B.gym!=null){A.badges.push(B.gym);const g=TOWNS[B.gym].gym;after.push([`${g.badge} をもらった！`,`Du bekommst das ${g.bde}! (${A.badges.length}/8) · もらう = bekommen`]);
       after.push(['ハナ (Nachricht)',A.badges.length<8?`Toll! Noch ${8-A.badges.length} Siegel. Weiter nach Norden!`:'Alle 8 Siegel! Auf zum Turm der Zeichen im Norden!']);}
     if(B.grunt&&/^r\dg$/.test(B.trainer||''))after.push(['もじくい: くそっ！','Die Mojikui flüchten… der Weg ist frei!']);
@@ -3411,7 +3431,7 @@ const ADV_ACT={
     if(AV.battle){const B=AV.battle;B.busy=true;B.log=`💊 ${monInfo(me).jp} ist geheilt (+50 KP)`;advBRender();advFoeTurn(B.tok,1);}else toast('💊 +50 KP');},
   advrun:()=>{const B=AV.battle;if(!B||!B.wild||B.busy)return;if(Math.random()<.75){advEnd(false);toast('Du bist entkommen 🏃');}else{B.busy=true;B.log='Flucht gescheitert!';advBRender();advFoeTurn(B.tok,1);}},
   advmono:()=>{S.adv.mono=!S.adv.mono;save();CURPAL='';for(const k in AC_)delete AC_[k];closeModal();if(AV)AV.bg=null;},
-  advdex:()=>advDex(),advswap:()=>{const A=S.adv,m=A.party[0];A.caught={};A.seen={};A.party=[];A.starter=null;A.swapUsed=true;save();closeModal();advSay([['ハナ','Alles klar! Such dir in Ruhe ein neues Schreibmon vom Tisch aus.']]);},advcap:()=>advOutfit(),advcapset:b=>{S.adv.cap=b.dataset.k;save();toast('Neues Outfit: '+CAPN[b.dataset.k]+' ✨');advOutfit();},
+  advdex:()=>advDex(),advyes:()=>{const f=AV&&AV.choiceYes;AV.choiceYes=null;closeModal();if(f)f();},advswap:()=>{const A=S.adv,m=A.party[0];A.caught={};A.seen={};A.party=[];A.starter=null;A.swapUsed=true;save();closeModal();advSay([['ハナ','Alles klar! Such dir in Ruhe ein neues Schreibmon vom Tisch aus.']]);},advcap:()=>advOutfit(),advcapset:b=>{S.adv.cap=b.dataset.k;save();toast('Neues Outfit: '+CAPN[b.dataset.k]+' ✨');advOutfit();},
   advcapbuy:b=>{const k=b.dataset.k,p=CAPI[k].p;if((S.yen||0)<p){toast(`Dafür brauchst du ${p} 円 (du hast ${S.yen||0})`);return;}S.yen-=p;S.adv.capOwn=S.adv.capOwn||{};S.adv.capOwn[k]=1;S.adv.cap=k;save();sfx('lvl');toast('Gekauft und angezogen ✨');advOutfit();},advmusic:()=>{ensureAudio();S.adv.music=S.adv.music===false;save();advMenu();},
   advqz:b=>{const z=AV&&AV.qz;if(!z)return;AV.qz=null;const ok=+b.dataset.i===z.q.correct;if(S.items[z.q.it.id])S.stats[ok?'right':'wrong']++;sfx(ok?'ok':'bad');closeModal();if(!ok)toast('Richtig wäre: '+z.q.ans.replace(/<[^>]+>/g,''));z.cb(ok,z.q);},
   advwrite:()=>advWrite(),advtwr:()=>{closeModal();advTwr();},advtwgo:()=>advTwGo(),advnew:()=>advNewGame(),advtitle:()=>{closeModal();if(!S.adv.intro)advIntro();},advdm:()=>advDM(),advwclr:()=>{if(AV&&AV.wex){AV.wex.strokes=[];setupPad(AV.wex);}},advwgo:()=>advWriteGo(),advwcancel:()=>{closeModal();if(AV&&AV.wex)AV.wex=null;},advworld:()=>advWorld(),advfly:b=>advFly(+b.dataset.i),advbadges:()=>advBadges(),
