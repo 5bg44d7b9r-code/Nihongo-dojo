@@ -3074,7 +3074,7 @@ const monMono=sh=>S.adv&&S.adv.mono?'filter:grayscale(1) contrast(1.2);':sh?'fil
 function advShiny(o){const a0=getArea(S.adv.area),f=(a0&&a0.shx)||1;if(Math.random()<(S.adv.qi&&S.adv.qi.charm?1/500:1/1000)*f)o.sh=1;return o;}
 function monIco(i,px,sh){const u=monSrc(i);return u?`<img class="pxmon" src="${u}" style="height:${px}px;width:auto;display:inline-block;vertical-align:middle;${monMono(sh)}" alt="">`:`<span style="font-size:${Math.round(px*.85)}px">${MON[i].emo}</span>`;}
 const monFace=(o,mine)=>{const i=midx(o),u=monSrc(i);if(u){const r=MRECT[i],L=o.fam>=50,k=Math.min(mine?1.9:1.7,(L?180:150)/r[2],(L?130:100)/r[3]);return `<span class="btemo"><img class="pxmon" src="${u}" style="width:${Math.round(r[2]*k)}px;height:${Math.round(r[3]*k)}px;${monMono(o.sh)}" alt=""></span>${o.sh?'<span style="position:absolute;top:-6px;right:0;font-size:18px">✨</span>':''}`;}const m=monInfo(o),sz=72+o.st*16;return `<span class="btemo"><img class="pxmon" src="${pixEmojiGB(m.emo,32)}" style="width:${sz}px;height:${sz}px" alt=""></span>${o.st===2?`<img class="crown pxmon" src="${pixEmojiGB('👑',16)}" alt="">`:''}`;};
-function advTimer(B,q){if(S.adv.notimer)return '';if(B._tq!==q){B._tq=q;B._t0=performance.now();clearInterval(B._ti);const lim=(Math.max(10,20-advDiff())+(q.long?12:0))*1000;B._tl=lim;
+function advTimer(B,q){if(!S.adv.timerOn)return '';if(B._tq!==q){B._tq=q;B._t0=performance.now();clearInterval(B._ti);const lim=(Math.max(10,20-advDiff())+(q.long?12:0))*1000;B._tl=lim;
     B._ti=setInterval(()=>{if(!AV||AV.battle!==B||B.q!==q||B.busy){clearInterval(B._ti);return;}const f=1-(performance.now()-B._t0)/lim,el=$('#qtbar');if(el){el.style.width=Math.max(0,f*100)+'%';el.style.background=f<.3?'#E0503A':f<.6?'#E0A526':'#4CAF50';}if(f<=0){clearInterval(B._ti);toast('⏰ Zu langsam!');advAnswer(-1);}},100);}
   const f=Math.max(0,1-(performance.now()-B._t0)/B._tl);return `<div style="height:6px;background:#0003;border-radius:4px;margin:4px 2px;overflow:hidden"><div id="qtbar" style="height:100%;width:${f*100}%;background:#4CAF50;border-radius:4px"></div></div>`;}
 function advBRender(){
@@ -3157,7 +3157,7 @@ function advMenu(){const A=S.adv;const n=Object.keys(A.caught).length,s=Object.k
   <button class="ghost" data-act="advbag">🎒 Tasche</button><button class="ghost" data-act="advnotes">📜 Notizbuch</button><button class="ghost" data-act="advworld">🗺️ Karte</button><button class="ghost" data-act="advteam">🐾 Team (${A.party.length}/6)</button><button class="ghost" data-act="advdex">📖 Zukan 図鑑 (${n}/153 gefangen · ${s} gesehen)</button>
   <button class="ghost" data-act="advbadges">🎖️ Siegel (${A.badges.length}/8)</button><button class="ghost" data-act="advbox">📦 Lager (${A.box.length})</button>
   <button class="ghost" data-act="advcap">🧢 Outfit: ${CAPN[S.adv.cap||'red']} (${advCaps().length}/${Object.keys(CAPI).length})</button><button class="ghost" data-act="advmusic">🎵 Musik ${S.adv.music===false?'einschalten':'ausschalten'}</button>
-  <button class="ghost" data-act="advtimer">⏱️ Zeitlimit im Kampf: ${S.adv.notimer?'aus':'an'}</button><button class="ghost" data-act="advmono">🎨 ${S.adv.mono?'Farben einschalten':'Klassisch in Graustufen'}</button>
+  <button class="ghost" data-act="advtimer">⏱️ Zeitlimit im Kampf: ${S.adv.timerOn?'an':'aus'}</button><button class="ghost" data-act="advmono">🎨 ${S.adv.mono?'Farben einschalten':'Klassisch in Graustufen'}</button>
   <button class="ghost" data-act="advhelp">❓ Hilfe</button><button class="primary" data-act="close">Weiterspielen</button>`);}
 function advDex(){const A=S.adv;modal(`<h3>📖 図鑑 Zukan</h3><p class="muted small">チビ = Knirps (Stufe 1) · ohne Zusatz = Stufe 2 · 〜オウ (王) = König (Stufe 3). Entwicklung bei Level ${EVO[0]} und ${EVO[1]}.</p>
   <div class="dexg">${MON.map((m,i)=>{const c=A.caught[i],s=A.seen[i];return `<div class="dexc ${c?'c':''}" title="${m.de}"><small>${String(m.no).padStart(3,'0')}</small><span>${s?monIco(i,30):'❔'}</span>${A.shiny&&A.shiny[i]?'<small style="position:absolute;top:2px;right:4px">✨</small>':''}<b class="jp">${s?m.jp:'？？？'}</b></div>`;}).join('')}</div><button class="primary" data-act="close">Schließen</button>`);}
@@ -3723,7 +3723,7 @@ const ADV_ACT={
   advboxpick:b=>{const A=S.adv,i=+b.dataset.i;if(A.party.length>=6)return advBoxSwap(i);const m=A.box.splice(i,1)[0];A.party.push(m);m.hp=monMax(m);save();sfx('ok');toast(monInfo(m).jp+' ist jetzt im Team');advBox();},
   advdep:b=>advDeposit(+b.dataset.i),
   advhear:()=>{const q=(AV&&AV.battle&&AV.battle.q)||(AV&&AV.qz&&AV.qz.q);if(!q||!q.audio)return;if(Array.isArray(q.audio))dlgPlay(q.audio);else speak(q.audio);},
-  advtimer:()=>{S.adv.notimer=!S.adv.notimer;save();advMenu();},
+  advtimer:()=>{S.adv.timerOn=!S.adv.timerOn;save();advMenu();},
   advboxsw:b=>{const A=S.adv,i=+b.dataset.i,j=+b.dataset.j,m=A.box[i],o=A.party[j];m.hp=monMax(m);A.party[j]=m;A.box[i]=o;save();sfx('ok');toast(`${monInfo(m).jp} ⇄ ${monInfo(o).jp}`);advBox();},
   advstart:b=>{const A=S.adv,f=+b.dataset.f,m=mkMon(f,5);A.party=[m];A.starter=f;A.caught[f*3]=true;A.seen[f*3]=true;save();closeModal();sfx('lvl');
     advSay([[`${MONF(f,0).jp} が なかまに なった！`,`${MONF(f,0).jp} (${MONF(f,0).ro}) ist jetzt dein Partner! (なかま = Gefährte)`],['ハナ','Hier hast du 5 おふだ zum Fangen. Im hohen Gras im Norden warten wilde Schreibmon. Viel Glück!']]);},
