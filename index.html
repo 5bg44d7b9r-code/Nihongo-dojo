@@ -904,7 +904,7 @@ function profileHTML(){
    <button class="ghost" data-act="import">📥 Fortschritt wiederherstellen</button>
    <button class="ghost" data-act="treset">↩️ Heutigen Fortschritt zurücksetzen</button>
    <button class="ghost danger" data-act="reset">🔄 Gesamten Fortschritt zurücksetzen</button></div>
-  <p class="muted small" style="text-align:center">Nihongo Dojo · Version 7.8${hasVoice()?'':' · ⚠︎ Keine japanische Stimme gefunden'}</p>`;
+  <p class="muted small" style="text-align:center">Nihongo Dojo · Version 7.9${hasVoice()?'':' · ⚠︎ Keine japanische Stimme gefunden'}</p>`;
 }
 
 // ---------- Modals ----------
@@ -2395,7 +2395,7 @@ const EVO=[14,30];
 const needXp=lv=>14+lv*8;
 function mkMon(fam,lv){const st=fam>=50?0:lv>=EVO[1]?2:lv>=EVO[0]?1:0,m=MONF(fam,st);const o={fam,st,lv,xp:0};o.hp=monMax(o);return o;}
 function monMax(o){const m=MONF(o.fam,o.st);return Math.round(m.hp+o.lv*6+o.st*10);}
-function monAtk(o){const m=MONF(o.fam,o.st);return m.atk+o.lv*1.7+o.st*4;}
+function monAtk(o){const m=MONF(o.fam,o.st);return (m.atk+o.lv*1.7+o.st*4)*(o.hold==='hachimaki'?1.15:1);}
 const monInfo=o=>MONF(o.fam,o.st);
 const effMul=(a,d)=>ELEM[a].beats===d?1.5:ELEM[d].beats===a?0.67:1;
 
@@ -2581,8 +2581,7 @@ function advDoor(t,a){const A=S.adv;
   if(t==='K')return advTower();
 }
 function advShop(){const A=S.adv;modal(`<h3>🏪 Laden im Rasthaus</h3><p class="muted small">Du hast ${S.yen||0} 円 (dieselben Yen wie im Neko-Café).</p>
-  <div class="wrow"><span style="font-size:28px">🪬</span><span class="wr"><b><span class="jp">おふだ</span> · Bann-Zettel</b><small>Zum Fangen wilder Schreibmon · du hast ${A.items.fuda}</small></span><button class="chip" style="font-weight:700" data-act="advbuy" data-id="fuda">20 円</button></div>
-  <div class="wrow"><span style="font-size:28px">💊</span><span class="wr"><b><span class="jp">くすり</span> · Medizin</b><small>Heilt 50 KP im Kampf · du hast ${A.items.kusuri}</small></span><button class="chip" style="font-weight:700" data-act="advbuy" data-id="kusuri">15 円</button></div>
+  ${Object.keys(BAG).map(id=>{const I=BAG[id];return `<div class="wrow"><span style="font-size:28px">${I.emo}</span><span class="wr"><b><span class="jp">${I.jp}</span> · ${I.de}</b><small>${I.d} · du hast ${A.items[id]||0}</small></span><button class="chip" style="font-weight:700" data-act="advbuy" data-id="${id}">${I.p} 円</button></div>`;}).join('')}
   ${A.box.length?`<button class="ghost" data-act="advbox">📦 Schreibmon-Box (${A.box.length})</button>`:''}
   <button class="primary" data-act="close">Fertig</button>`);}
 function advLab(){const A=S.adv;
@@ -3078,7 +3077,7 @@ function advAnswer(i){const B=AV.battle,A=S.adv;if(!B||B.busy||!B.q)return;const
     else{B.log=`✓ Richtig! <b class="jp">${q.ans}</b> – aber ${monInfo(foe).jp} hat sich befreit!`;advBRender();advFoeTurn(tok,.5);}
     return;}
   if(ok){dmHit('q');B.combo++;const crit=B.combo>=3&&Math.random()<.4,e=effMul(monInfo(me).el,monInfo(foe).el),dmg=Math.max(3,Math.round(monAtk(me)*(0.88+Math.random()*.24)*e*(crit?1.5:1)));
-    foe.hp-=dmg;B.log=`✓ <b class="jp">${q.ans}</b><br>${monInfo(me).jp} greift an! −${dmg}${e>1?' · <b>Sehr effektiv!</b>':e<1?' · nicht sehr effektiv…':''}${crit?' · <b>Volltreffer!</b>':''}`;
+    foe.hp-=dmg;if(me.hold==='suzu')me.hp=Math.min(monMax(me),me.hp+Math.ceil(monMax(me)*.06));B.log=`✓ <b class="jp">${q.ans}</b><br>${monInfo(me).jp} greift an! −${dmg}${e>1?' · <b>Sehr effektiv!</b>':e<1?' · nicht sehr effektiv…':''}${crit?' · <b>Volltreffer!</b>':''}`;
     sfx('ok');B.mode='menu';advBRender();btLunge('btme');advFx(monInfo(me).el,'btfoe');setTimeout(()=>btFx('btfoe','−'+dmg,crit?'#E0A526':'#fff'),380);if([3,5,10].includes(B.combo))buddy(B.combo);
     setTimeout(()=>{if(!AV.battle||AV.battle.tok!==tok)return;if(foe.hp<=0)advFoeDown();else{advFoeTurn(tok,1);}},1100);}
   else{B.combo=0;B.log=`✗ Daneben! Richtig wäre: <b class="jp">${q.ans}</b>`;sfx('bad');B.mode='menu';advBRender();advFoeTurn(tok,1);}
@@ -3087,14 +3086,14 @@ function advFoeTurn(tok,mul){const B=AV.battle;
   setTimeout(()=>{if(!AV.battle||AV.battle.tok!==tok)return;const foe=B.team[B.foeI];if(!foe||foe.hp<=0)return;B.defMul=mul;B.q=advQ(B.t);B.mode='def';B.busy=false;advBRender();btLunge('btfoe');},1300);}
 function advDefend(ok){const B=AV.battle,tok=B.tok,me=advMe(),foe=B.team[B.foeI],q=B.q;B.busy=true;
   if(ok){dmHit('q');B.log=`✓ <b class="jp">${q.ans}</b><br>🛡️ Abgewehrt! ${monInfo(me).jp} weicht der Attacke aus.`;sfx('ok');B.mode='menu';advBRender();const el=$('#btme');if(el){el.classList.remove('dodge');void el.offsetWidth;el.classList.add('dodge');}}
-  else{const e=effMul(monInfo(foe).el,monInfo(me).el),dmg=Math.max(2,Math.round((5+foe.lv*1.55+foe.st*3)*e*(B.defMul||1)*(0.85+Math.random()*.3)));me.hp=Math.max(0,me.hp-dmg);B.combo=0;
+  else{const e=effMul(monInfo(foe).el,monInfo(me).el),dmg=Math.max(2,Math.round((5+foe.lv*1.55+foe.st*3)*e*(B.defMul||1)*(me.hold==='omamori'?.75:1)*(0.85+Math.random()*.3)));me.hp=Math.max(0,me.hp-dmg);B.combo=0;
     B.log=`✗ Richtig wäre: <b class="jp">${q.ans}</b><br>${monInfo(foe).jp} trifft! −${dmg}${e>1?' · Sehr effektiv!':''}`;sfx('bad');B.mode='menu';advBRender();advFx(monInfo(foe).el,'btme');setTimeout(()=>btFx('btme','−'+dmg,'#FF8A7A'),300);}
   save();
   setTimeout(()=>{if(!AV.battle||AV.battle.tok!==tok)return;B.busy=false;
     if(me.hp<=0){const nx=advMe();if(!nx)return advLose();B.log=`${monInfo(me).jp} kann nicht mehr! Los, <b class="jp">${monInfo(nx).jp}</b>!`;}
     else B.log=(B.log||'')+'<br><b>Du bist dran!</b>';B.mode='menu';advBRender();},1500);}
 function advFoeDown(){const B=AV.battle,A=S.adv,foe=B.team[B.foeI],me=advMe();const xp=Math.round(foe.lv*7*(B.wild?1:1.4));
-  const lines=[`${monInfo(foe).jp} ist besiegt! ${monInfo(me).jp} bekommt ${xp} EP.`];me.xp+=xp;
+  const lines=[`${monInfo(foe).jp} ist besiegt! ${monInfo(me).jp} bekommt ${me.hold==='shiori'?Math.round(xp*1.3):xp} EP.`];me.xp+=me.hold==='shiori'?Math.round(xp*1.3):xp;
   A.party.filter(m=>m!==me&&m.hp>0).forEach(m=>{m.xp+=Math.round(xp*.35);advLevel(m,lines);});advLevel(me,lines);
   const el=$('#btfoe');if(el)el.classList.add('faint');B.foeI++;save();
   if(B.foeI<B.team.length){const nx=B.team[B.foeI];A.seen[midx(nx)]=true;B.log=lines.join('<br>')+`<br><b class="jp">${B.name}</b> schickt <b class="jp">${monInfo(nx).jp}</b>!`;B.mode='menu';advBRender();const tok=B.tok;setTimeout(()=>{if(AV.battle&&AV.battle.tok===tok){B.busy=false;advBRender();}},900);}
@@ -3116,17 +3115,18 @@ function advEnd(won){const B=AV.battle,A=S.adv;AV.battle=null;AV.tmpNpc=null;if(
   save();advRender();if(after.length)advSay(after,B&&B.tower&&won?()=>advTwr():null);}
 function advLose(){const A=S.adv,B=AV.battle;AV.battle=null;AV.tmpNpc=null;if(B&&B.tower&&A.tw){A.tw.cur=0;setTimeout(()=>toast(`🏯 Kampfturm vorbei – Rekord: ${A.tw.best} Siege`),1500);}A.area=A.center||'t0';const c=getArea(A.area);A.x=4;A.y=4;A.dir='d';A.party.forEach(m=>m.hp=monMax(m));save();advRender();
   advSay([['…','Alle deine Schreibmon sind erschöpft. Du eilst zurück zum Rasthaus.'],['やすみどころ','Deine Schreibmon sind wieder fit. Nicht aufgeben – がんばって！']]);}
-function advSwitch(inBattle){const A=S.adv;modal(`<h3>🐾 Dein Team (${A.party.length}/6)</h3><p class="muted small">${inBattle?'Wer soll kämpfen? (Wechseln kostet einen Zug.)':'Tippe ein Schreibmon, um es nach vorne zu holen.'}</p>
-  ${A.party.map((m,i)=>{const x=monInfo(m),mx=monMax(m);return `<button class="wrow" data-act="advpick" data-i="${i}" data-b="${inBattle?1:0}" ${m.hp<=0?'style="opacity:.5"':''}><span style="width:40px;text-align:center">${monIco(midx(m),34,m.sh)}</span><span class="wr"><b><span class="jp">${x.jp}</span> · Lv ${m.lv} <span class="elb" style="background:${ELEM[x.el].col}">${x.el}</span></b><small>${x.de} · KP ${Math.ceil(m.hp)}/${mx}${i===0?' · vorne':''}</small></span></button>`;}).join('')}
+function advSwitch(inBattle){const A=S.adv;modal(`<h3>🐾 Dein Team (${A.party.length}/6)</h3><p class="muted small">${inBattle?'Wer soll kämpfen? (Wechseln kostet einen Zug.)':'Tippe ein Schreibmon für Details, Heilen und Gegenstände.'}</p>
+  ${A.party.map((m,i)=>{const x=monInfo(m),mx=monMax(m);return `<button class="wrow" data-act="advpick" data-i="${i}" data-b="${inBattle?1:0}" ${m.hp<=0?'style="opacity:.5"':''}><span style="width:40px;text-align:center">${monIco(midx(m),34,m.sh)}</span><span class="wr"><b><span class="jp">${x.jp}</span> · Lv ${m.lv} <span class="elb" style="background:${ELEM[x.el].col}">${x.el}</span></b><small>${x.de} · KP ${Math.ceil(Math.max(0,m.hp))}/${mx}${i===0?' · vorne':''}${m.hold?' · '+BAG[m.hold].emo:''}</small></span></button>`;}).join('')}
   <button class="ghost" data-act="${inBattle?'advcancel':'close'}">Zurück</button>`);}
 function advItems(){const A=S.adv,B=AV.battle;modal(`<h3>🎒 Items</h3>
   <button class="wrow" data-act="advfuda" ${!B||!B.wild||A.items.fuda<1?'disabled style="opacity:.5"':''}><span style="font-size:28px">🪬</span><span class="wr"><b><span class="jp">おふだ</span> · Bann-Zettel (${A.items.fuda})</b><small>Fangen: Beantworte eine Frage richtig! Je schwächer das Schreibmon, desto leichter.</small></span></button>
+  ${['iikusuri','kakera'].filter(id=>(A.items[id]||0)>0).map(id=>`<button class="wrow" data-act="advuse" data-id="${id}"><span style="font-size:28px">${BAG[id].emo}</span><span class="wr"><b><span class="jp">${BAG[id].jp}</span> · ${BAG[id].de} (${A.items[id]})</b><small>${BAG[id].d}</small></span></button>`).join('')}
   <button class="wrow" data-act="advheal" ${A.items.kusuri<1?'disabled style="opacity:.5"':''}><span style="font-size:28px">💊</span><span class="wr"><b><span class="jp">くすり</span> · Medizin (${A.items.kusuri})</b><small>+50 KP für dein vorderes Schreibmon</small></span></button>
   <button class="ghost" data-act="advcancel">Zurück</button>`);}
 function advMenu(){const A=S.adv;const n=Object.keys(A.caught).length,s=Object.keys(A.seen).length;
-  modal(`<h3>☰ Menü</h3><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"><span class="chip">💴 ${S.yen||0} 円</span><span class="chip">🪬 ${A.items.fuda}</span><span class="chip">💊 ${A.items.kusuri}</span><span class="chip">⏱ ${fmtPt(A.pt)}</span></div>
+  modal(`<h3>☰ Menü</h3><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"><span class="chip">💴 ${S.yen||0} 円</span><button class="chip" data-act="advbag">🪬 ${A.items.fuda}</button><button class="chip" data-act="advbag">💊 ${A.items.kusuri}</button><span class="chip">⏱ ${fmtPt(A.pt)}</span></div>
   <button class="ghost" data-act="advdm">📋 Tagesmissionen (${advDMs().l.filter(m=>m.done).length}/3)</button>${A.champ?'<button class="ghost" data-act="advtwr">🏯 Kampfturm (Rekord '+((A.tw&&A.tw.best)||0)+')</button>':''}
-  <button class="ghost" data-act="advworld">🗺️ Karte</button><button class="ghost" data-act="advteam">🐾 Team (${A.party.length}/6)</button><button class="ghost" data-act="advdex">📖 Zukan 図鑑 (${n}/153 gefangen · ${s} gesehen)</button>
+  <button class="ghost" data-act="advbag">🎒 Tasche</button><button class="ghost" data-act="advworld">🗺️ Karte</button><button class="ghost" data-act="advteam">🐾 Team (${A.party.length}/6)</button><button class="ghost" data-act="advdex">📖 Zukan 図鑑 (${n}/153 gefangen · ${s} gesehen)</button>
   <button class="ghost" data-act="advbadges">🎖️ Siegel (${A.badges.length}/8)</button>${A.box.length?`<button class="ghost" data-act="advbox">📦 Box (${A.box.length})</button>`:''}
   <button class="ghost" data-act="advcap">🧢 Outfit: ${CAPN[S.adv.cap||'red']} (${advCaps().length}/${Object.keys(CAPI).length})</button><button class="ghost" data-act="advmusic">🎵 Musik ${S.adv.music===false?'einschalten':'ausschalten'}</button>
   <button class="ghost" data-act="advmono">🎨 ${S.adv.mono?'Farben einschalten':'Klassisch in Graustufen'}</button>
@@ -3206,7 +3206,7 @@ function advWrite(){const B=AV.battle;if(!B||B.busy)return;const pool=Object.val
   setTimeout(()=>setupPad(AV.wex),30);}
 function advWriteGo(){const B=AV.battle,ex=AV.wex,A=S.adv;if(!B||!ex||B.busy)return;if(!ex.strokes.length){toast('Erst zeichnen ✍️');return;}const it=ITEMS[ex.id],sc=scoreDrawing(it.char,ex.strokes);AV.wex=null;closeModal();
   const tok=B.tok,me=advMe(),foe=B.team[B.foeI];B.busy=true;if(S.items[it.id])S.stats[sc.ok?'right':'wrong']++;
-  if(sc.ok){dmHit('write');B.combo++;const e=effMul(monInfo(me).el,monInfo(foe).el),dmg=Math.max(5,Math.round(monAtk(me)*2*(0.9+Math.random()*.2)*e));foe.hp-=dmg;
+  if(sc.ok){dmHit('write');B.combo++;const e=effMul(monInfo(me).el,monInfo(foe).el),dmg=Math.max(5,Math.round(monAtk(me)*(me.hold==='fude'?2.5:2)*(0.9+Math.random()*.2)*e));foe.hp-=dmg;
     B.log=`✍️ <b class="jp">${it.char}</b> (${it.romaji}) perfekt geschrieben!<br>${monInfo(me).jp} setzt die Schreib-Attacke ein! −${dmg} · <b>Doppelter Schaden!</b>${e>1?' · Sehr effektiv!':''}`;
     sfx('lvl');B.mode='menu';advBRender();btLunge('btme');advFx(monInfo(me).el,'btfoe');setTimeout(()=>btFx('btfoe','−'+dmg,'#E0A526'),380);
     setTimeout(()=>{if(!AV.battle||AV.battle.tok!==tok)return;if(foe.hp<=0)advFoeDown();else advFoeTurn(tok,1);},1300);}
@@ -3415,6 +3415,32 @@ const JLPT_ACT={jexit:()=>{try{speechSynthesis.cancel();}catch(e){}clearInterval
   jplay:()=>{const q=JL.qs[JL.k];if(q.dlg)dlgPlay(q.dlg);},jshow:()=>{const q=JL.qs[JL.k];q.shown=1;JL.ans=JL.ans;const el=document.querySelector('[data-act=jshow]');if(el)el.outerHTML=`<div class="jp" style="text-align:left;margin-top:10px;font-size:15px;line-height:1.8">${q.dlg.l.map(([s,t])=>`<b>${s==='F'?'👩':'👨'}</b> ${t}`).join('<br>')}</div>`;},
   jback:()=>{const m=JL.mode==='mockrun'?'mock':JL.mode;JL={mode:m,list:true};jRender();},jlpt:b=>jlptStart(b.dataset.v)};
 
+// ---------- Gegenstände: Heilen & Tragen ----------
+const BAG={fuda:{emo:'🪬',jp:'おふだ',de:'Bann-Zettel',p:20,kind:'ball',d:'Zum Fangen wilder Schreibmon (im Kampf unter Items).'},
+ kusuri:{emo:'💊',jp:'くすり',de:'Medizin',p:15,kind:'heal',hp:50,d:'Heilt 50 KP.'},
+ iikusuri:{emo:'🧪',jp:'いいくすり',de:'Super-Medizin',p:45,kind:'heal',hp:150,d:'Heilt 150 KP.'},
+ kakera:{emo:'💎',jp:'げんきのかけら',de:'Lebenssplitter',p:80,kind:'revive',d:'Weckt ein erschöpftes Schreibmon mit halben KP auf.'},
+ hachimaki:{emo:'🎽',jp:'はちまき',de:'Stirnband',p:250,kind:'hold',d:'Zum Tragen: +15 % Angriff.'},
+ omamori:{emo:'🧧',jp:'おまもり',de:'Glücksbringer',p:250,kind:'hold',d:'Zum Tragen: −25 % Schaden, wenn du falsch abwehrst.'},
+ suzu:{emo:'🔔',jp:'すず',de:'Glöckchen',p:200,kind:'hold',d:'Zum Tragen: heilt nach jeder richtigen Antwort ein wenig.'},
+ fude:{emo:'🖌️',jp:'ふで',de:'Pinsel',p:300,kind:'hold',d:'Zum Tragen: Schreib-Attacke macht 2,5-fachen statt doppelten Schaden.'},
+ shiori:{emo:'🔖',jp:'しおり',de:'Lesezeichen',p:200,kind:'hold',d:'Zum Tragen: +30 % EP.'}};
+const holdOf=m=>m&&m.hold;
+function advBag(){const A=S.adv;const row=(id)=>{const I=BAG[id],n=A.items[id]||0;return `<div class="wrow"><span style="font-size:28px">${I.emo}</span><span class="wr"><b><span class="jp">${I.jp}</span> · ${I.de} (${n})</b><small>${I.d}</small></span>${n&&(I.kind==='heal'||I.kind==='revive'||I.kind==='hold')?`<button class="chip" style="font-weight:700" data-act="advuse" data-id="${id}">${I.kind==='hold'?'Geben':'Benutzen'}</button>`:''}</div>`;};
+  modal(`<h3>🎒 Tasche</h3><p class="muted small">Heilen und Gegenstände zum Tragen. Neues gibt es im Laden im Rasthaus.</p>${Object.keys(BAG).filter(id=>(A.items[id]||0)>0||id==='fuda'||id==='kusuri').map(row).join('')}<button class="primary" data-act="advmenu">Zurück</button>`);}
+function advUse(id,i){const A=S.adv,I=BAG[id];if(!(A.items[id]>0))return;
+  if(i==null)return modal(`<h3>${I.emo} ${I.jp} · für wen?</h3>${A.party.map((m,k)=>{const x=monInfo(m),mx=monMax(m),ok=I.kind==='heal'?m.hp>0&&m.hp<mx:I.kind==='revive'?m.hp<=0:true;return `<button class="wrow" data-act="advuseon" data-id="${id}" data-i="${k}" ${ok?'':'disabled style="opacity:.45"'}><span style="width:40px;text-align:center">${monIco(midx(m),34,m.sh)}</span><span class="wr"><b class="jp">${x.jp} · Lv ${m.lv}</b><small>KP ${Math.ceil(Math.max(0,m.hp))}/${mx}${m.hold?' · trägt '+BAG[m.hold].emo+' '+BAG[m.hold].jp:''}</small></span></button>`;}).join('')}<button class="ghost" data-act="advbag">Zurück</button>`);
+  const m=A.party[i],mx=monMax(m),nm=monInfo(m).jp;
+  if(I.kind==='heal'){if(m.hp<=0||m.hp>=mx)return;A.items[id]--;const h=Math.min(I.hp,mx-m.hp);m.hp+=h;toast(`${I.emo} ${nm}: +${Math.round(h)} KP`);}
+  else if(I.kind==='revive'){if(m.hp>0)return;A.items[id]--;m.hp=Math.ceil(mx/2);toast(`💎 ${nm} ist wieder fit!`);}
+  else if(I.kind==='hold'){if(m.hold)A.items[m.hold]=(A.items[m.hold]||0)+1;A.items[id]--;m.hold=id;toast(`${I.emo} ${nm} trägt jetzt: ${I.jp}`);}
+  save();sfx('ok');if(AV&&AV.battle){closeModal();const B=AV.battle;B.busy=true;B.log=`${I.emo} ${I.jp} für ${nm}.`;advBRender();advFoeTurn(B.tok,1);return;}advMonInfo(i);}
+function advMonInfo(i){const A=S.adv,m=A.party[i];if(!m)return advSwitch(false);const x=monInfo(m),mx=monMax(m),nx=needXp(m.lv);
+  modal(`<div style="text-align:center">${monIco(midx(m),90,m.sh)}<h3 class="jp" style="margin:4px 0">${x.jp}${m.sh?' ✨':''}</h3><p class="muted small" style="margin:0">${x.ro} · ${x.de} · <span class="elb" style="background:${ELEM[x.el].col}">${x.el}</span> ${ELEM[x.el].de}</p></div>
+   <div class="card small"><b>Lv ${m.lv}</b> · KP ${Math.ceil(Math.max(0,m.hp))}/${mx} · Angriff ${Math.round(monAtk(m))}<div class="bar" style="height:8px;background:#0002;border-radius:5px;margin:6px 0"><div style="width:${Math.max(0,m.hp)/mx*100}%;height:100%;background:#4CAF50;border-radius:5px"></div></div>EP ${m.xp}/${nx}${m.st<2&&m.fam<50?` · Entwicklung ab Lv ${EVO[m.st]}`:''}<br>Trägt: ${m.hold?`${BAG[m.hold].emo} <b class="jp">${BAG[m.hold].jp}</b> – ${BAG[m.hold].d.replace('Zum Tragen: ','')}`:'nichts'}</div>
+   <div class="grid g2" style="gap:6px">${Object.keys(BAG).filter(id=>BAG[id].kind!=='ball'&&(A.items[id]||0)>0).map(id=>`<button class="ghost" data-act="advuseon" data-id="${id}" data-i="${i}">${BAG[id].emo} ${BAG[id].kind==='hold'?'Geben':'Benutzen'}: ${BAG[id].jp} (${A.items[id]})</button>`).join('')||'<p class="muted small">Keine Gegenstände in der Tasche.</p>'}</div>
+   ${m.hold?`<button class="ghost" data-act="advunhold" data-i="${i}">↩︎ ${BAG[m.hold].jp} abnehmen</button>`:''}${i?`<button class="ghost" data-act="advlead" data-i="${i}">⬆️ Nach vorne holen</button>`:''}<button class="primary" data-act="advteam">Zurück zum Team</button>`);}
+
 function advFace(){const A=S.adv,a=getArea(A.area),dx=A.dir==='l'?-1:A.dir==='r'?1:0,dy=A.dir==='u'?-1:A.dir==='d'?1:0,x=A.x+dx,y=A.y+dy,t=tileAt(a,x,y);
   if(a.kind!=='in'&&'CGLdK'.includes(t))return gbEnter(t,a,x,y);if(a.kind!=='in'&&t==='~')return advFish(a);advBump(a,x,y);}
 function advExit(){clearInterval(window.MUSIV);cancelAnimationFrame(AV&&AV.raf);AV=null;closeModal();if(ARC)return backToArcade();view='home';render();window.scrollTo(0,0);}
@@ -3424,7 +3450,7 @@ const ADV_ACT={
   adva:()=>{if(!AV||AV.battle||AV.moving)return;if(AV.dlg)return advNext();if(performance.now()-(AV.dlgEnd||0)<450)return;advFace();},
   advb:()=>{if(!AV||AV.battle)return;if(AV.dlg)return advNext();if(document.querySelector('#modal'))closeModal();},
   advnext:()=>advNext(),
-  advbuy:b=>{const A=S.adv,id=b.dataset.id,p=id==='fuda'?20:15;if((S.yen||0)<p){toast(`Zu wenig Yen – lern weiter oder gewinn Kämpfe 💴`);return;}S.yen-=p;A.items[id]++;save();advShop();},
+  advbuy:b=>{const A=S.adv,id=b.dataset.id,p=BAG[id].p;if((S.yen||0)<p){toast(`Zu wenig Yen – lern weiter oder gewinn Kämpfe 💴`);return;}S.yen-=p;A.items[id]=(A.items[id]||0)+1;save();sfx('ok');advShop();},
   advbox:()=>advBox(),
   advboxpick:b=>{const A=S.adv,i=+b.dataset.i,m=A.box.splice(i,1)[0];if(A.party.length>=6)A.box.push(A.party.pop());A.party.push(m);m.hp=monMax(m);save();toast(monInfo(m).jp+' ist jetzt im Team');advBox();},
   advstart:b=>{const A=S.adv,f=+b.dataset.f,m=mkMon(f,5);A.party=[m];A.starter=f;A.caught[f*3]=true;A.seen[f*3]=true;save();closeModal();sfx('lvl');
@@ -3433,10 +3459,12 @@ const ADV_ACT={
   advans:b=>advAnswer(+b.dataset.i),
   advswitch:()=>advSwitch(true),
   advteam:()=>advSwitch(false),
-  advitem:()=>advItems(),
+  advitem:()=>advItems(),advbag:()=>advBag(),advuse:b=>advUse(b.dataset.id),advuseon:b=>advUse(b.dataset.id,+b.dataset.i),
+  advunhold:b=>{const A=S.adv,m=A.party[+b.dataset.i];if(m.hold){A.items[m.hold]=(A.items[m.hold]||0)+1;toast(BAG[m.hold].emo+' zurück in die Tasche');m.hold=null;save();}advMonInfo(+b.dataset.i);},
+  advlead:b=>{const A=S.adv,i=+b.dataset.i,m=A.party[i];A.party.splice(i,1);A.party.unshift(m);save();toast(monInfo(m).jp+' ist jetzt vorne');advMonInfo(0);},
   advcancel:()=>{closeModal();if(AV&&AV.battle){AV.battle.mode='menu';advBRender();}},
-  advpick:b=>{const A=S.adv,i=+b.dataset.i,m=A.party[i],inB=b.dataset.b==='1';if(m.hp<=0){toast('Dieses Schreibmon ist erschöpft');return;}
-    if(i===0&&!inB){closeModal();return;}const cur=advMe();A.party.splice(i,1);A.party.unshift(m);save();closeModal();
+  advpick:b=>{const A=S.adv,i=+b.dataset.i,m=A.party[i],inB=b.dataset.b==='1';if(!inB)return advMonInfo(i);if(m.hp<=0){toast('Dieses Schreibmon ist erschöpft');return;}
+    if(!inB)return advMonInfo(i);const cur=advMe();A.party.splice(i,1);A.party.unshift(m);save();closeModal();
     if(inB){const B=AV.battle;if(cur===m){B.mode='menu';advBRender();return;}B.busy=true;B.log=`Los, <b class="jp">${monInfo(m).jp}</b>!`;advBRender();advFoeTurn(B.tok,1);}else toast(monInfo(m).jp+' ist jetzt vorne');},
   advfuda:()=>{closeModal();const A=S.adv;if(A.items.fuda<1){toast('Keine おふだ mehr – kauf welche im Rasthaus');return;}advAsk('catch');},
   advheal:()=>{const A=S.adv,me=advMe();closeModal();if(!me||A.items.kusuri<1)return;A.items.kusuri--;me.hp=Math.min(monMax(me),me.hp+50);save();
