@@ -898,7 +898,7 @@ function profileHTML(){
    <button class="ghost" data-act="import">📥 Fortschritt wiederherstellen</button>
    <button class="ghost" data-act="treset">↩️ Heutigen Fortschritt zurücksetzen</button>
    <button class="ghost danger" data-act="reset">🔄 Gesamten Fortschritt zurücksetzen</button></div>
-  <p class="muted small" style="text-align:center">Nihongo Dojo · Version 7.5${hasVoice()?'':' · ⚠︎ Keine japanische Stimme gefunden'}</p>`;
+  <p class="muted small" style="text-align:center">Nihongo Dojo · Version 7.6${hasVoice()?'':' · ⚠︎ Keine japanische Stimme gefunden'}</p>`;
 }
 
 // ---------- Modals ----------
@@ -2535,7 +2535,7 @@ function advArrive(){const A=S.adv,a=getArea(A.area);
   if(tileAt(a,A.x,A.y)==='"'&&Math.random()<.13&&A.party.some(m=>m.hp>0)){const [l0,l1]=routeLv(a.i),f=dayPhase()==='night'&&Math.random()<.4?rand(['フクロウ','コウモリ','オバケ'].map(n=>FAMIDX[n])):rand(a.fams),lv=l0+Math.floor(Math.random()*(l1-l0+1));
     advBattle({wild:true,team:[advShiny(mkMon(f,Math.max(2,lv)))],t:a.i});}}
 function advBump(a,x,y){const t=tileAt(a,x,y),A=S.adv;
-  if(a.kind==='in'){const n=a.npcs.find(q=>q.x===x&&q.y===y)||(t==='c'&&a.npcs.find(q=>q.onCounter&&q.x===x));if(n)return gbNpcAct(a,n);if(t==='B')return advSay([['ほんだな','Ein Bücherregal voller Wörterbücher. (ほんだな = Bücherregal)']]);if(t==='k')return advSay([['かけじく','Ein Rollbild: 「いちごいちえ」 – jede Begegnung ist einmalig.']]);if(t==='T'&&a.inType==='lab')return advLab();if(t==='s')return advSay([['どうぞう','Eine Statue. Darauf steht: 「れんしゅうは ちから」 – Übung ist Stärke.']]);return;}
+  if(a.kind==='in'){const n=a.npcs.find(q=>q.x===x&&q.y===y)||(t==='c'&&a.npcs.find(q=>q.onCounter&&q.x===x));if(n)return gbNpcAct(a,n);if(t==='B')return advSay([['ほんだな','Ein Bücherregal voller Wörterbücher. (ほんだな = Bücherregal)']]);if(t==='k')return advSay([['かけじく','Ein Rollbild: 「いちごいちえ」 – jede Begegnung ist einmalig.']]);if(t==='T'&&a.inType==='lab'){if(!A.party.length){const xs=[];for(let q=0;q<15;q++)if(tileAt(a,q,y)==='T')xs.push(q);const k=xs.indexOf(x);if(k>=0&&k<3)return advPickStarter(k);}return advLab();}if(t==='s')return advSay([['どうぞう','Eine Statue. Darauf steht: 「れんしゅうは ちから」 – Übung ist Stärke.']]);return;}
   if(t==='S')return advSayS(a,a.kind==='town'?[[`${TOWNS[a.i].jp} (${TOWNS[a.i].ro})`,TOWNS[a.i].de+(TOWNS[a.i].gym?` · Dojo-Meister: ${TOWNS[a.i].gym.n} (${TOWNS[a.i].gym.ro}) · Thema: ${TOPIC[TOWNS[a.i].gym.t].de}`:'')]]:[[`Route ${a.i}`,`Hier lernen die Schreibmon: ${TOPIC[a.i].de}. Im hohen Gras verstecken sich wilde Schreibmon!`]]);
   {const fd=advFinds(a).find(f=>f.x===x&&f.y===y);if(fd)return advFind(a,fd);const L=advLegHere(a);if(L&&L.x===x&&L.y===y)return advLegMeet(L);}
   if(t==='n'){const key=a.id+':'+x+','+y;A.talk=A.talk||{};if(A.talk[key]!==advDay()&&A.party.length){A.talk[key]=advDay();save();const tp=Math.max(1,Math.min(8,a.i||1)),y0=30+(a.i||0)*10;
@@ -2565,8 +2565,13 @@ function advShop(){const A=S.adv;modal(`<h3>🏪 Laden im Rasthaus</h3><p class=
   ${A.box.length?`<button class="ghost" data-act="advbox">📦 Schreibmon-Box (${A.box.length})</button>`:''}
   <button class="primary" data-act="close">Fertig</button>`);}
 function advLab(){const A=S.adv;
-  if(!A.party.length)return advSay([['ハナ: ようこそ！','Hana: Willkommen in meinem Labor!'],['Hana','Such dir deinen ersten Partner aus. Pass gut auf ihn auf!']],()=>advStarter());
+  if(!A.party.length)return advSay([['ハナ: ようこそ！','Hana: Willkommen in meinem Labor!'],['Hana','Auf dem Tisch liegen drei Schreibmon-Kugeln. Stell dich davor, schau sie an und drück A. Nimm dir in Ruhe Zeit!']]);
+  if(A.party.length===1&&!A.badges.length&&!A.swapUsed&&A.party[0].fam<3&&Object.keys(A.caught).filter(k=>A.caught[k]).length===1)return advSay([['ハナ','Bist du mit deinem Partner zufrieden? Ganz am Anfang darfst du noch einmal tauschen – aber nur ein einziges Mal.']],()=>modal(`<h3>Partner tauschen?</h3><p>Dein ${monInfo(A.party[0]).jp} kommt zurück auf den Tisch und du wählst neu.</p><button class="primary" data-act="advswap">Ja, ich möchte neu wählen</button><button class="ghost" data-act="close">Nein, wir bleiben zusammen</button>`));
   advSay([['ハナ: げんき？','Hana: Na, wie läuft deine Reise?'],['Hana',`Du hast ${A.badges.length} von 8 Siegeln und ${Object.keys(A.caught).length} von 153 Schreibmon. がんばって！`]]);}
+const STARTERS=['キツネ','カッパ','タヌキ'];
+function advPickStarter(k){const f=FAMIDX[STARTERS[k]],m=MONF(f,0),ds={0:'Ein mutiger Feuerfuchs. Stark gegen Pflanzen-Schreibmon.',1:'Ein fröhlicher Wassergeist. Stark gegen Feuer-Schreibmon.',2:'Ein gemütlicher Erd-Tanuki. Stark gegen Wasser-Schreibmon.'}[k];
+  modal(`<div style="text-align:center"><div style="margin:6px 0">${monIco(f*3,96)}</div><h3 class="jp" style="margin:4px 0">${m.jp}</h3><p class="muted small" style="margin:0 0 6px">${m.ro} · ${m.de} · ${ELEM[m.el].de} ${m.el}</p><p>${ds}</p><p><b>Möchtest du ${m.jp} als Partner?</b></p>
+    <button class="primary" data-act="advstart" data-f="${f}">Ja, ${m.jp} soll es sein!</button><button class="ghost" data-act="close">Nein, ich schaue mir die anderen an</button></div>`);}
 function advStarter(){modal(`<h3>Dein erster Partner</h3><p class="muted small">Typen: 火 Feuer schlägt 木 Pflanze, 木 schlägt 土 Erde, 土 schlägt 水 Wasser, 水 schlägt 火.</p>
   <div class="grid g3" style="margin:12px 0">${['キツネ','カッパ','タヌキ'].map(n=>{const f=FAMIDX[n],m=MONF(f,0);return `<button class="kc" style="padding:12px 0" data-act="advstart" data-f="${f}"><span style="height:56px;display:flex;align-items:center;justify-content:center">${monIco(f*3,48)}</span><span class="jp" style="font-size:15px">${m.jp}</span><small>${ELEM[m.el].de} ${m.el}</small></button>`;}).join('')}</div>`);}
 function advIntro(){S.adv.intro=true;save();
@@ -2641,6 +2646,9 @@ function advLoop(now){
   {const L=advLegHere(a);if(L){const im=monImgObj(150+L.k),cx=L.x*16+8,by=L.y*16+15,t=performance.now()/300;x2.fillStyle=`rgba(${L.k?'120,80,200':'255,230,120'},${.25+.15*Math.sin(t)})`;x2.beginPath();x2.ellipse(cx,by-6,13,9,0,0,7);x2.fill();
     if(im){const h=30,w=Math.min(40,im.width*h/im.height);x2.drawImage(im,cx-w/2,by-h+Math.sin(t)*1.2,w,h);}else{x2.fillStyle='#000';x2.font='16px sans-serif';x2.textAlign='center';x2.textBaseline='alphabetic';x2.fillText(MON[150+L.k].emo,cx,by-2);}}}
   if(AV.tmpNpc&&a.kind!=='in')gbDrawChar(x2,AV.tmpNpc,AV.tmpNpc.x*TS,AV.tmpNpc.y*TS,AV.tmpNpc.dir,0);
+  if(a.kind==='in'&&a.inType==='lab'&&!A.party.length){let k=0;for(let y=0;y<15&&k<3;y++)for(let x=0;x<15&&k<3;x++)if(tileAt(a,x,y)==='T'){const f=FAMIDX[STARTERS[k]],im=monImgObj(f*3),cx=x*16+8,cy=y*16+7,bob=Math.sin(performance.now()/350+k)*0.8;
+      x2.fillStyle=['rgba(255,140,80,.35)','rgba(90,160,255,.35)','rgba(190,140,80,.35)'][k];x2.beginPath();x2.ellipse(cx,cy+3,7,3,0,0,7);x2.fill();
+      if(im){const h=13,w=im.width*h/im.height;x2.drawImage(im,cx-w/2,cy-h/2-2+bob,w,h);}else{x2.fillStyle=['#E0582B','#3A8DC1','#9A7A54'][k];x2.beginPath();x2.arc(cx,cy,4,0,7);x2.fill();}k++;}}
   if(a.kind==='in')for(const n of a.npcs){const o=n.o||(n.role==='gym'?{kind:ARECT['g'+a.i]?'g'+a.i:'n2',cap:false,body:'3'}:gbNpc(n.x*7+a.i));gbDrawChar(x2,o,n.x*TS,n.y*TS+(n.onCounter?6:0),n.dir,0);}
   if(AV.moving){
     if(AV.moving.done){AV.moving=null;advArrive();if(!AV.battle&&!AV.dlg){const q=AV.queued||(AV.hold&&performance.now()-AV.holdT>230?AV.hold:null);AV.queued=null;if(q)advStep(q);}}}
@@ -2935,6 +2943,8 @@ function asset(name,variant){const key=name+'|'+(variant||'');if(AC_[key])return
   if(variant){const d=c.getImageData(0,0,w,h),D=d.data;
     if(variant==='mono'){const G=GRADS.gray.map(s=>[parseInt(s.slice(1,3),16),parseInt(s.slice(3,5),16),parseInt(s.slice(5,7),16)]);for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const l=(D[i]*.3+D[i+1]*.59+D[i+2]*.11)/255,k=l>.72?0:l>.48?1:l>.24?2:3;D[i]=G[k][0];D[i+1]=G[k][1];D[i+2]=G[k][2];}}
     else if(variant==='blue'){for(let i=0;i<D.length;i+=4){if(D[i]>D[i+1]+40&&D[i]>D[i+2]+40){const r=D[i];D[i]=D[i+2];D[i+2]=r;}}}
+    else if(variant==='lila'){for(let i=0;i<D.length;i+=4){if(D[i]>D[i+1]+40&&D[i]>D[i+2]+40){const r=D[i];D[i]=r*.55;D[i+1]=r*.38;D[i+2]=Math.min(255,r*.98);}}}
+    else if(variant==='pink'){for(let i=0;i<D.length;i+=4){if(D[i]>D[i+1]+40&&D[i]>D[i+2]+40){const r=D[i];D[i]=Math.min(255,r*1.08);D[i+1]=Math.min(255,r*.55+40);D[i+2]=Math.min(255,r*.75+40);}}}
     else if(variant==='green'){for(let i=0;i<D.length;i+=4){if(D[i]>D[i+1]+40&&D[i]>D[i+2]+40){const r=D[i];D[i]=D[i+1]*.6;D[i+1]=r;}}}
     else if(variant==='gold'){for(let i=0;i<D.length;i+=4){if(D[i]>D[i+1]+40&&D[i]>D[i+2]+40){D[i+1]=Math.min(255,D[i]*.82);D[i+2]=D[i+2]*.5;}}}
     else if(variant==='black'){for(let i=0;i<D.length;i+=4){if(D[i]>D[i+1]+40&&D[i]>D[i+2]+40){const l=D[i]*.28;D[i]=l;D[i+1]=l;D[i+2]=l+8;}}}
@@ -3086,7 +3096,7 @@ function advMenu(){const A=S.adv;const n=Object.keys(A.caught).length,s=Object.k
   <button class="ghost" data-act="advdm">📋 Tagesmissionen (${advDMs().l.filter(m=>m.done).length}/3)</button>${A.champ?'<button class="ghost" data-act="advtwr">🏯 Kampfturm (Rekord '+((A.tw&&A.tw.best)||0)+')</button>':''}
   <button class="ghost" data-act="advworld">🗺️ Karte</button><button class="ghost" data-act="advteam">🐾 Team (${A.party.length}/6)</button><button class="ghost" data-act="advdex">📖 Zukan 図鑑 (${n}/153 gefangen · ${s} gesehen)</button>
   <button class="ghost" data-act="advbadges">🎖️ Siegel (${A.badges.length}/8)</button>${A.box.length?`<button class="ghost" data-act="advbox">📦 Box (${A.box.length})</button>`:''}
-  <button class="ghost" data-act="advcap">🧢 Kappe: ${CAPN[S.adv.cap||'red']} (${advCaps().length} frei)</button><button class="ghost" data-act="advmusic">🎵 Musik ${S.adv.music===false?'einschalten':'ausschalten'}</button>
+  <button class="ghost" data-act="advcap">🧢 Outfit: ${CAPN[S.adv.cap||'red']} (${advCaps().length}/${Object.keys(CAPI).length})</button><button class="ghost" data-act="advmusic">🎵 Musik ${S.adv.music===false?'einschalten':'ausschalten'}</button>
   <button class="ghost" data-act="advmono">🎨 ${S.adv.mono?'Farben einschalten':'Klassisch in Graustufen'}</button>
   <button class="ghost" data-act="advhelp">❓ Hilfe</button><button class="primary" data-act="close">Weiterspielen</button>`);}
 function advDex(){const A=S.adv;modal(`<h3>📖 図鑑 Zukan</h3><p class="muted small">チビ = Knirps (Stufe 1) · ohne Zusatz = Stufe 2 · 〜オウ (王) = König (Stufe 3). Entwicklung bei Level ${EVO[0]} und ${EVO[1]}.</p>
@@ -3170,8 +3180,12 @@ function advWriteGo(){const B=AV.battle,ex=AV.wex,A=S.adv;if(!B||!ex||B.busy)ret
     setTimeout(()=>{if(!AV.battle||AV.battle.tok!==tok)return;if(foe.hp<=0)advFoeDown();else{B.busy=false;advBRender();}},1500);}
   else{B.combo=0;B.log=`✍️ Nicht erkannt… So schreibt man <b class="jp" style="font-size:22px">${it.char}</b> (${it.romaji}).`;sfx('bad');B.mode='menu';advBRender();advFoeTurn(tok,1);}
   save();}
-const CAPN={red:'Rot',blue:'Blau',green:'Grün',black:'Schwarz',gold:'Gold'};
-function advCaps(){const r=S.adv.dexR||[];return ['red'].concat(r.includes(10)?['blue']:[],r.includes(25)?['green']:[],r.includes(50)?['black']:[],r.includes(100)?['gold']:[]);}
+const CAPN={red:'Rot',lila:'Lila',blue:'Blau',green:'Grün',pink:'Rosa',black:'Schwarz',gold:'Gold'};
+const CAPI={red:{c:'#D9442B'},lila:{c:'#7A5BD6'},blue:{c:'#3A6FD8',dex:10,p:300},green:{c:'#3E9A4E',dex:25,p:300},pink:{c:'#E87FB0',p:400},black:{c:'#2A2A33',dex:50,p:600},gold:{c:'#E0A526',dex:100,p:1500}};
+function advOutfit(){const A=S.adv,own=advCaps(),cur=A.cap||'red';modal(`<h3>🧢 Outfit</h3><p class="muted small">Wähle die Farbe für Kappe und Jacke. Gesperrte Farben gibt es im Zukan als Belohnung – oder du kaufst sie mit Yen.</p>
+  ${Object.keys(CAPI).map(k=>{const I=CAPI[k],has=own.includes(k);return `<div class="wrow"><span style="width:30px;height:30px;border-radius:50%;background:${I.c};border:2px solid #fff3;flex:none"></span><span class="wr"><b>${CAPN[k]}</b><small>${has?(k===cur?'✅ trägst du gerade':'freigeschaltet'):`🔒 ${I.dex?`Zukan ${I.dex} oder `:''}${I.p} 円`}</small></span>${has?(k===cur?'':`<button class="chip" style="font-weight:700" data-act="advcapset" data-k="${k}">Anziehen</button>`):`<button class="chip" data-act="advcapbuy" data-k="${k}">${I.p} 円</button>`}</div>`;}).join('')}
+  <button class="primary" data-act="advmenu">Zurück</button>`);}
+function advCaps(){const r=S.adv.dexR||[],b=S.adv.capOwn||{};return ['red','lila'].concat(b.blue?['blue']:[],b.green?['green']:[],b.pink?['pink']:[],b.black?['black']:[],b.gold?['gold']:[]).filter((v,i,a)=>a.indexOf(v)===i).concat(r.includes(10)?['blue']:[],r.includes(25)?['green']:[],r.includes(50)?['black']:[],r.includes(100)?['gold']:[]).filter((v,i,a)=>a.indexOf(v)===i);}
 function advDexCheck(){const A=S.adv,n=Object.keys(A.caught).filter(k=>A.caught[k]).length,out=[];A.dexR=A.dexR||[];
   const RW={10:[200,3,2,'blaue Kappe'],25:[500,5,3,'grüne Kappe'],50:[1000,8,5,'schwarze Kappe'],100:[2000,10,10,'goldene Kappe'],150:[5000,20,20,'Titel „Zukan-Meister“']};
   for(const th of [10,25,50,100,150])if(n>=th&&!A.dexR.includes(th)){A.dexR.push(th);const [y,f,k,x]=RW[th];S.yen=(S.yen||0)+y;A.items.fuda+=f;A.items.kusuri+=k;
@@ -3397,7 +3411,8 @@ const ADV_ACT={
     if(AV.battle){const B=AV.battle;B.busy=true;B.log=`💊 ${monInfo(me).jp} ist geheilt (+50 KP)`;advBRender();advFoeTurn(B.tok,1);}else toast('💊 +50 KP');},
   advrun:()=>{const B=AV.battle;if(!B||!B.wild||B.busy)return;if(Math.random()<.75){advEnd(false);toast('Du bist entkommen 🏃');}else{B.busy=true;B.log='Flucht gescheitert!';advBRender();advFoeTurn(B.tok,1);}},
   advmono:()=>{S.adv.mono=!S.adv.mono;save();CURPAL='';for(const k in AC_)delete AC_[k];closeModal();if(AV)AV.bg=null;},
-  advdex:()=>advDex(),advcap:()=>{const c=advCaps(),i=c.indexOf(S.adv.cap||'red');S.adv.cap=c[(i+1)%c.length];save();if(AV)AV.bg=null;advMenu();},advmusic:()=>{ensureAudio();S.adv.music=S.adv.music===false;save();advMenu();},
+  advdex:()=>advDex(),advswap:()=>{const A=S.adv,m=A.party[0];A.caught={};A.seen={};A.party=[];A.starter=null;A.swapUsed=true;save();closeModal();advSay([['ハナ','Alles klar! Such dir in Ruhe ein neues Schreibmon vom Tisch aus.']]);},advcap:()=>advOutfit(),advcapset:b=>{S.adv.cap=b.dataset.k;save();toast('Neues Outfit: '+CAPN[b.dataset.k]+' ✨');advOutfit();},
+  advcapbuy:b=>{const k=b.dataset.k,p=CAPI[k].p;if((S.yen||0)<p){toast(`Dafür brauchst du ${p} 円 (du hast ${S.yen||0})`);return;}S.yen-=p;S.adv.capOwn=S.adv.capOwn||{};S.adv.capOwn[k]=1;S.adv.cap=k;save();sfx('lvl');toast('Gekauft und angezogen ✨');advOutfit();},advmusic:()=>{ensureAudio();S.adv.music=S.adv.music===false;save();advMenu();},
   advqz:b=>{const z=AV&&AV.qz;if(!z)return;AV.qz=null;const ok=+b.dataset.i===z.q.correct;if(S.items[z.q.it.id])S.stats[ok?'right':'wrong']++;sfx(ok?'ok':'bad');closeModal();if(!ok)toast('Richtig wäre: '+z.q.ans.replace(/<[^>]+>/g,''));z.cb(ok,z.q);},
   advwrite:()=>advWrite(),advtwr:()=>{closeModal();advTwr();},advtwgo:()=>advTwGo(),advnew:()=>advNewGame(),advtitle:()=>{closeModal();if(!S.adv.intro)advIntro();},advdm:()=>advDM(),advwclr:()=>{if(AV&&AV.wex){AV.wex.strokes=[];setupPad(AV.wex);}},advwgo:()=>advWriteGo(),advwcancel:()=>{closeModal();if(AV&&AV.wex)AV.wex=null;},advworld:()=>advWorld(),advfly:b=>advFly(+b.dataset.i),advbadges:()=>advBadges(),
   advhelp:()=>modal(`<h3>❓ So funktioniert's</h3><p class="small">• <b>Laufen</b>: Pfeile gedrückt halten. <b>A</b>: sprechen, Schilder lesen, Türen öffnen.<br>• <b>Hohes Gras</b>: Dort tauchen wilde Schreibmon auf. Jede Route übt ein Thema (siehe Schild).<br>• <b>Angriff</b>: Beantworte die Frage richtig – falsch heißt, der Gegner trifft dich.<br>• <b>Fangen</b>: Items → おふだ, dann eine Frage richtig beantworten. Schwache Schreibmon sind leichter zu fangen.<br>• <b>Team</b>: bis zu 6 Schreibmon, der Rest kommt in die Box (im Rasthaus 休).<br>• <b>Typen</b>: 火 &gt; 木 &gt; 土 &gt; 水 &gt; 火. 風 ist neutral.<br>• <b>Rasthaus (休)</b>: heilt dein Team gratis, Laden für おふだ und くすり.<br>• <b>Dojo (道)</b>: Besiege den Meister für ein Siegel. Erst dann geht es weiter nach Norden.<br>• Entwicklung bei Level ${EVO[0]} und ${EVO[1]}.<br>• <b>B</b>: Dialog weiterklicken / zurück. <b>B gedrückt halten</b> und laufen = rennen.<br>• <b>✍️ Schreib-Attacke</b>: Zeichne das gesuchte Kana – richtig = doppelter Schaden.<br>• <b>✨ Kana-Fundstücke</b>: Leuchtende Kugeln auf den Routen (jeden Tag neu). Richtig lesen = Belohnung.<br>• <b>💬 Dorfbewohner</b> stellen dir einmal am Tag eine Frage.<br>• <b>🌙 Nachts</b> (nach deiner Uhrzeit) wird es dunkel und Eulen, Fledermäuse und Gespenster tauchen auf.<br>• <b>レン</b>, dein Rivale, wartet in einigen Städten.<br>• <b>📖 Zukan-Belohnungen</b> bei 10, 25, 50, 100 und 150 gefangenen Schreibmon (u. a. neue Kappen).<br>• <b>🗺️ Karte</b> im Menü: besuchte Orte direkt bereisen.<br>• <b>⭐ Legendäre Schreibmon</b>: Mit allen 8 Siegeln tauchen zwei geheimnisvolle Wesen auf – eines nur am Tag, eines nur in der Nacht. Das dritte wartet nach dem Champion-Titel im Turm. Sie sind schwer zu fangen!</p><button class="primary" data-act="close">OK</button>`)
