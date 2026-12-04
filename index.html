@@ -800,7 +800,7 @@ function buddy(combo,force){
 const app=$('#app');
 let view='home',kanaTab='hira',wordTab='vocab',SESS=null;
 
-function render(){
+function render(){if(CEDIT&&(view!=='cafe'||(S.cafe&&S.cafe.view==='house'))){CEDIT=false;document.body.style.overflow='';}
   if(view==='ninja'||view==='memory'||view==='snake')return;
   if(view==='battle')return btRender();
   if(view==='adv'){if(AV&&AV.battle)return advBRender();return advRender();}
@@ -1890,7 +1890,8 @@ function cafeStart(){
   const hearts=[];let last=performance.now(),acc=0,tick=0;const room=S.cafe.room||'main',sea=season();
   if(NB.room!==room){NB.room=room;NB.in={};NB.shakes=0;}const hasWheel=room==='nekobeya'&&S.cafe.own.hoiiru;
   const clip=room==='main'?[11,11,38,32]:room==='niwa'||room==='okujou'?[0,0,CW,CH]:null;
-  CSW.dx=0;CSW.nb=null;cv.style.touchAction='pan-y';const rooms=ROOMS.filter(r=>S.cafe.rooms[r.id]).map(r=>r.id);let PD=null;
+  CSW.dx=0;CSW.nb=null;cv.style.touchAction=CEDIT?'none':'pan-y';const cafeEl=$('#cafe');if(cafeEl&&CEDIT){cafeEl.style.touchAction='none';cafeEl.style.overscrollBehavior='contain';}
+  cv.addEventListener('touchstart',e=>{if(CEDIT)e.preventDefault();},{passive:false});cv.addEventListener('touchmove',e=>{if(CEDIT||(PD&&PD.sw))e.preventDefault();},{passive:false});const rooms=ROOMS.filter(r=>S.cafe.rooms[r.id]).map(r=>r.id);let PD=null;
   const ptr=e=>{const b=cv.getBoundingClientRect();return [(e.clientX-b.left)/css,(e.clientY-b.top)/css];};
   cv.onpointerdown=e=>{const [px,py]=ptr(e);
     if(CEDIT){const its=decoIn(room).map(([q,sl])=>[q,sl,decoRect(room,q,sl)]).filter(([q,sl,r])=>px>=r[0]-3&&px<=r[0]+r[2]+3&&py>=r[1]-3&&py<=r[1]+r[3]+3).sort((a,b)=>(b[2][1]+b[2][3])-(a[2][1]+a[2][3]));
@@ -4052,7 +4053,7 @@ const ACT={
   cshake:()=>nbShake(),
   cview:b=>{S.cafe.view=b.dataset.v;if(b.dataset.v!=='house'){const cats=CATS.filter(k=>S.cafe.cats[k.id]);const cur=S.cafe.room||'main';if(cats.length&&!cats.some(k=>hLoc(k.id)===cur)){const by={};cats.forEach(k=>{const r=hLoc(k.id);by[r]=(by[r]||0)+1;});const best=Object.keys(by).sort((x,y)=>by[y]-by[x])[0];S.cafe.room=best;toast(`🐾 Deine Katzen sind gerade in ${ROOMM[best].jp} (${ROOMM[best].de})`);}}save();render();},
   cdput:b=>{const c=S.cafe,id=b.dataset.id;c.place=c.place||{};const P=c.place[c.room]=c.place[c.room]||{};if(c.pos&&c.pos[c.room])delete c.pos[c.room][id];if(P[id]!=null)delete P[id];else{const used=new Set(Object.entries(P).filter(([k])=>decoBox(SHOPM[k]).wall===decoBox(SHOPM[id]).wall).map(([,v])=>v));let sl=0;while(used.has(sl)&&sl<9)sl++;P[id]=sl;sfx('ok');decoAuto(c.room,id);}save();render();},
-  cedit:()=>{CEDIT=!CEDIT;if(CEDIT)S.cafe.view='room';render();if(CEDIT)toast('✋ Ziehe Möbel mit dem Finger an einen neuen Platz');},
+  cedit:()=>{CEDIT=!CEDIT;document.body.style.overflow=CEDIT?'hidden':'';document.documentElement.style.overscrollBehavior=CEDIT?'none':'';if(CEDIT)S.cafe.view='room';render();if(CEDIT)toast('✋ Ziehe Möbel mit dem Finger an einen neuen Platz');},
   cdmove:b=>{const c=S.cafe,id=b.dataset.id,P=c.place[c.room];P[id]=(P[id]+1)%(decoBox(SHOPM[id]).wall?DSLOT.wall.length:DSLOT.floor.length);save();render();},
   cgoroom:b=>{S.cafe.room=b.dataset.id;S.cafe.view='room';save();render();},
   croom:b=>{const r=ROOMM[b.dataset.id],c=S.cafe;if(c.rooms[r.id]){c.room=r.id;c.view='room';save();render();return;}
