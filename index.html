@@ -857,7 +857,7 @@ function profileHTML(){
    <button class="ghost" data-act="import">📥 Fortschritt wiederherstellen</button>
    <button class="ghost" data-act="treset">↩️ Heutigen Fortschritt zurücksetzen</button>
    <button class="ghost danger" data-act="reset">🔄 Gesamten Fortschritt zurücksetzen</button></div>
-  <p class="muted small" style="text-align:center">Nihongo Dojo · Version 6.1${hasVoice()?'':' · ⚠︎ Keine japanische Stimme gefunden'}</p>`;
+  <p class="muted small" style="text-align:center">Nihongo Dojo · Version 6.2${hasVoice()?'':' · ⚠︎ Keine japanische Stimme gefunden'}</p>`;
 }
 
 // ---------- Modals ----------
@@ -2456,7 +2456,7 @@ function advStep(dir){
   if(advBlocked(a,nx,ny)){advBump(a,nx,ny);return;}
   AV.moving={fx:A.x,fy:A.y,t0:performance.now()};AV.stepN=(AV.stepN||0)+1;A.x=nx;A.y=ny;
 }
-function advGo(id,x,y,dir){const A=S.adv;A.area=id;A.x=x;A.y=y;A.dir=dir;save();advName();const a=getArea(id);
+function advGo(id,x,y,dir){const A=S.adv;A.area=id;if(/^t\d$/.test(id)){A.visit=A.visit||{};A.visit[+id.slice(1)]=1;}A.x=x;A.y=y;A.dir=dir;save();advName();const a=getArea(id);
   if(a.kind==='in')return;toast(a.kind==='town'?`${TOWNS[a.i].jp} · ${TOWNS[a.i].de}`:`Route ${a.i} · ${TOPIC[a.i].de}`);}
 function advArrive(){const A=S.adv,a=getArea(A.area);
   if(a.grunt&&!A.beat[a.id+'g']&&a.gx!=null&&Math.abs(A.x-a.gx)+Math.abs(A.y-a.gy)===1){advGrunt(a);return;}
@@ -2968,7 +2968,7 @@ function advItems(){const A=S.adv,B=AV.battle;modal(`<h3>🎒 Items</h3>
   <button class="ghost" data-act="advcancel">Zurück</button>`);}
 function advMenu(){const A=S.adv;const n=Object.keys(A.caught).length,s=Object.keys(A.seen).length;
   modal(`<h3>☰ Menü</h3><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"><span class="chip">💴 ${S.yen||0} 円</span><span class="chip">🪬 ${A.items.fuda}</span><span class="chip">💊 ${A.items.kusuri}</span></div>
-  <button class="ghost" data-act="advteam">🐾 Team (${A.party.length}/6)</button><button class="ghost" data-act="advdex">📖 Zukan 図鑑 (${n}/150 gefangen · ${s} gesehen)</button>
+  <button class="ghost" data-act="advworld">🗺️ Karte</button><button class="ghost" data-act="advteam">🐾 Team (${A.party.length}/6)</button><button class="ghost" data-act="advdex">📖 Zukan 図鑑 (${n}/150 gefangen · ${s} gesehen)</button>
   <button class="ghost" data-act="advbadges">🎖️ Siegel (${A.badges.length}/8)</button>${A.box.length?`<button class="ghost" data-act="advbox">📦 Box (${A.box.length})</button>`:''}
   <button class="ghost" data-act="advmono">🎨 ${S.adv.mono?'Farben einschalten':'Klassisch in Graustufen'}</button>
   <button class="ghost" data-act="advhelp">❓ Hilfe</button><button class="primary" data-act="close">Weiterspielen</button>`);}
@@ -2977,6 +2977,47 @@ function advDex(){const A=S.adv;modal(`<h3>📖 図鑑 Zukan</h3><p class="muted
 function advBadges(){const A=S.adv;modal(`<h3>🎖️ はんこ · Siegel</h3>${TOWNS.filter(t=>t.gym).map((t,k)=>{const has=A.badges.includes(k+1);return `<div class="wrow" style="${has?'':'opacity:.5'}"><span style="font-size:26px">${has?'🔴':'⚪'}</span><span class="wr"><b class="jp">${t.gym.badge}</b><small>${t.gym.bde} · ${t.gym.n} (${t.gym.ro}) · ${TOPIC[t.gym.t].de} · ${t.jp}</small></span></div>`;}).join('')}<button class="primary" data-act="close">Schließen</button>`);}
 function advBox(){const A=S.adv;modal(`<h3>📦 Box</h3><p class="muted small">Tippe, um ins Team zu tauschen (das letzte Team-Mitglied kommt in die Box, falls voll).</p>
   ${A.box.map((m,i)=>{const x=monInfo(m);return `<button class="wrow" data-act="advboxpick" data-i="${i}"><span style="font-size:28px">${x.emo}</span><span class="wr"><b class="jp">${x.jp} · Lv ${m.lv}</b><small>${x.de} · ${x.el}</small></span></button>`;}).join('')}<button class="ghost" data-act="close">Schließen</button>`);}
+
+// ---------- Weltkarte ----------
+const WPOS=[[34,226],[104,208],[30,182],[108,160],[46,136],[116,112],[40,86],[112,62],[56,38],[104,14]];
+function advVisited(){const A=S.adv;A.visit=A.visit||{};A.visit[0]=1;A.badges.forEach(b=>{for(let i=0;i<=b;i++)A.visit[i]=1;});const a=getArea(A.area),ti=a.kind==='town'?a.i:a.kind==='in'?AREA[a.town].i:null;if(ti!=null)A.visit[ti]=1;return A.visit;}
+function advWhere(){const a=getArea(S.adv.area);if(a.kind==='town')return{t:a.i};if(a.kind==='in')return{t:AREA[a.town].i};return{r:a.i};}
+function drawWorld(cv,sel){const c=cv.getContext('2d'),W=150,H=240,V=advVisited(),wh=advWhere(),mono=S.adv.mono;c.imageSmoothingEnabled=false;
+  const C=mono?{land:'#B0B0A8',land2:'#9A9A92',sea:'#606058',sea2:'#707068',mt:'#606058',snow:'#F8F8F0',path:'#F8F8F0',dark:'#141410',town:'#141410',off:'#808078',me:'#F8F8F0'}
+    :{land:'#78C850',land2:'#5FAE3E',sea:'#4878C8',sea2:'#6898E0',mt:'#9A7A54',snow:'#F4F8FC',path:'#F0D898',dark:'#202018',town:'#E84830',off:'#A0A098',me:'#FFFFFF'};
+  const R=(col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x,y,w,h);};
+  R(C.sea,0,0,W,H);
+  // Land
+  R(C.land,12,0,W-12,H);for(let y=0;y<H;y+=4)R(C.land,6+((y*7)%5),y,8,4);
+  R(C.sea,0,150,22,60);R(C.sea,0,170,8,40);
+  // Insel (Grammatik-Insel)
+  R(C.sea,90,48,60,30);R(C.land,100,54,28,18);R(C.land,96,58,36,10);
+  // Berge
+  for(const [mx,my] of [[18,80],[60,74],[72,92],[20,98]]){c.fillStyle=C.mt;c.beginPath();c.moveTo(mx,my+12);c.lineTo(mx+9,my);c.lineTo(mx+18,my+12);c.fill();R(C.snow,mx+7,my+1,4,3);}
+  // Schnee oben
+  R(C.snow,12,0,W-12,46);for(let x=12;x<W;x+=6)R(C.snow,x,46,6,(x*3)%5);
+  // Bäume
+  for(let k=0;k<40;k++){const x=16+(k*37)%126,y=100+(k*53)%136;if(Math.abs(x-WPOS[0][0])<12&&Math.abs(y-WPOS[0][1])<12)continue;R(C.land2,x,y,3,3);}
+  // Routen
+  for(let i=0;i<9;i++){const [x1,y1]=WPOS[i],[x2,y2]=WPOS[i+1],on=V[i+1]||(wh.r===i+1),n=Math.max(Math.abs(x2-x1),Math.abs(y2-y1));
+    for(let k=0;k<=n;k++){const x=Math.round(x1+(x2-x1)*k/n),y=Math.round(y1+(y2-y1)*k/n);if(!on&&k%4>1)continue;R(C.dark,x-2,y-2,4,4);}
+    for(let k=0;k<=n;k++){const x=Math.round(x1+(x2-x1)*k/n),y=Math.round(y1+(y2-y1)*k/n);if(!on&&k%4>1)continue;R(on?C.path:C.off,x-1,y-1,2,2);}}
+  // Orte
+  TOWNS.forEach((t,i)=>{const [x,y]=WPOS[i],v=V[i];R(C.dark,x-5,y-5,10,10);R(v?C.town:C.off,x-4,y-4,8,8);if(v)R(mono?'#F8F8F0':'#FFD0C0',x-4,y-4,8,2);
+    if(t.tower){R(C.dark,x-3,y-12,6,8);R(v?C.town:C.off,x-2,y-11,4,7);}
+    if(S.adv.badges.includes(i)){R(C.dark,x+4,y-7,4,4);R('#F8D030',x+5,y-6,2,2);}
+    if(sel===i){c.strokeStyle=C.me;c.lineWidth=1;c.strokeRect(x-7.5,y-7.5,15,15);}});
+  // Ich
+  const blink=Math.floor(performance.now()/400)%2;let mx,my;if(wh.t!=null)[mx,my]=WPOS[wh.t];else{const a=WPOS[wh.r-1],b=WPOS[wh.r];mx=(a[0]+b[0])/2|0;my=(a[1]+b[1])/2|0;}
+  if(blink){R(C.dark,mx-3,my-3,6,6);R(C.me,mx-2,my-2,4,4);}}
+function advWorld(sel){const A=S.adv,wh=advWhere();if(sel==null)sel=wh.t!=null?wh.t:wh.r;const V=advVisited(),t=TOWNS[sel],here=wh.t===sel;
+  const info=V[sel]?`<b class="jp">${t.jp}</b> <small class="muted">${t.de}</small><br><small class="muted">${t.gym?`Dojo: ${t.gym.n} (${t.gym.ro}) · ${TOPIC[t.gym.t].de} · ${A.badges.includes(sel)?'✅ Siegel':'noch offen'}`:t.lab?'Hanas Labor · Start':'Ziel: der Turm der Zeichen'}</small>`
+    :`<b>？？？</b><br><small class="muted">Noch nicht entdeckt</small>`;
+  modal(`<h3>🗺️ Karte</h3><canvas id="wmap" width="150" height="240" style="width:100%;max-width:300px;display:block;margin:0 auto;image-rendering:pixelated;border:3px solid #141410;border-radius:8px"></canvas>
+   <p style="margin:8px 0 4px">${info}</p>${V[sel]&&!here?`<button class="primary" data-act="advfly" data-i="${sel}">🚶 Hinreisen</button>`:''}<p class="muted small">Tippe auf einen Ort. Bereits besuchte Orte kannst du direkt erreichen.</p><button class="ghost" data-act="close">Schließen</button>`);
+  const cv=$('#wmap');drawWorld(cv,sel);const iv=setInterval(()=>{if(!document.body.contains(cv))return clearInterval(iv);drawWorld(cv,sel);},400);
+  cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*150,y=(e.clientY-r.top)/r.height*240;let b=-1,bd=1e9;WPOS.forEach(([px,py],i)=>{const d=(px-x)**2+(py-y)**2;if(d<bd){bd=d;b=i;}});if(bd<400)advWorld(b);});}
+function advFly(i){if(!AV||AV.battle||AV.dlg)return;if(!advVisited()[i])return;closeModal();sfx('swish');advGo('t'+i,3,4,'d');}
 
 function advFace(){const A=S.adv,a=getArea(A.area),dx=A.dir==='l'?-1:A.dir==='r'?1:0,dy=A.dir==='u'?-1:A.dir==='d'?1:0,x=A.x+dx,y=A.y+dy,t=tileAt(a,x,y);
   if(a.kind!=='in'&&'CGLdK'.includes(t))return gbEnter(t,a,x,y);advBump(a,x,y);}
@@ -3005,7 +3046,7 @@ const ADV_ACT={
     if(AV.battle){const B=AV.battle;B.busy=true;B.log=`💊 ${monInfo(me).jp} ist geheilt (+50 KP)`;advBRender();advFoeTurn(B.tok,1);}else toast('💊 +50 KP');},
   advrun:()=>{const B=AV.battle;if(!B||!B.wild||B.busy)return;if(Math.random()<.75){advEnd(false);toast('Du bist entkommen 🏃');}else{B.busy=true;B.log='Flucht gescheitert!';advBRender();advFoeTurn(B.tok,1);}},
   advmono:()=>{S.adv.mono=!S.adv.mono;save();CURPAL='';for(const k in AC_)delete AC_[k];closeModal();if(AV)AV.bg=null;},
-  advdex:()=>advDex(),advbadges:()=>advBadges(),
+  advdex:()=>advDex(),advworld:()=>advWorld(),advfly:b=>advFly(+b.dataset.i),advbadges:()=>advBadges(),
   advhelp:()=>modal(`<h3>❓ So funktioniert's</h3><p class="small">• <b>Laufen</b>: Pfeile gedrückt halten. <b>A</b>: sprechen, Schilder lesen, Türen öffnen.<br>• <b>Hohes Gras</b>: Dort tauchen wilde Schreibmon auf. Jede Route übt ein Thema (siehe Schild).<br>• <b>Angriff</b>: Beantworte die Frage richtig – falsch heißt, der Gegner trifft dich.<br>• <b>Fangen</b>: Items → おふだ, dann eine Frage richtig beantworten. Schwache Schreibmon sind leichter zu fangen.<br>• <b>Team</b>: bis zu 6 Schreibmon, der Rest kommt in die Box (im Rasthaus 休).<br>• <b>Typen</b>: 火 &gt; 木 &gt; 土 &gt; 水 &gt; 火. 風 ist neutral.<br>• <b>Rasthaus (休)</b>: heilt dein Team gratis, Laden für おふだ und くすり.<br>• <b>Dojo (道)</b>: Besiege den Meister für ein Siegel. Erst dann geht es weiter nach Norden.<br>• Entwicklung bei Level ${EVO[0]} und ${EVO[1]}.</p><button class="primary" data-act="close">OK</button>`)
 };
 
