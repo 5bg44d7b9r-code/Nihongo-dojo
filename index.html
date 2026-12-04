@@ -857,7 +857,7 @@ function profileHTML(){
    <button class="ghost" data-act="import">📥 Fortschritt wiederherstellen</button>
    <button class="ghost" data-act="treset">↩️ Heutigen Fortschritt zurücksetzen</button>
    <button class="ghost danger" data-act="reset">🔄 Gesamten Fortschritt zurücksetzen</button></div>
-  <p class="muted small" style="text-align:center">Nihongo Dojo · Version 5.6${hasVoice()?'':' · ⚠︎ Keine japanische Stimme gefunden'}</p>`;
+  <p class="muted small" style="text-align:center">Nihongo Dojo · Version 5.7${hasVoice()?'':' · ⚠︎ Keine japanische Stimme gefunden'}</p>`;
 }
 
 // ---------- Modals ----------
@@ -2553,9 +2553,9 @@ function advLoop(now){
   const wf=(performance.now()/450|0);for(let y=0;y<15;y++)for(let x=0;x<15;x++)if(tileAt(a,x,y)==='~')x2.drawImage(gbTile(wf%2?'water1':'water0'),x*16,y*16);
   const idle=(performance.now()/700|0)%2;
   if(a.trainers)for(const tr of a.trainers)gbDrawChar(x2,gbNpc(a.i*5+tr.k*3+1),tr.x*TS,tr.y*TS,'d',0);
-  if(a.grunt&&!A.beat[a.id+'g']&&a.gx!=null)gbDrawChar(x2,{cap:true,shirt:'3',hair:'3'},a.gx*TS,a.gy*TS,'d',0);
+  if(a.grunt&&!A.beat[a.id+'g']&&a.gx!=null)gbDrawChar(x2,{cap:true,capc:'3',body:'3'},a.gx*TS,a.gy*TS,'d',0);
   for(let y=0;y<15;y++)for(let x=0;x<15;x++)if(tileAt(a,x,y)==='n')gbDrawChar(x2,gbNpc(hsh(x,y,a.i)%97),x*TS,y*TS,idle?'d':'l',0);
-  if(a.kind==='in')for(const n of a.npcs){const o=n.o||(n.role==='gym'?{cap:false,hair:'3',shirt:'2'}:gbNpc(n.x*7+a.i));gbDrawChar(x2,o,n.x*TS,n.y*TS+(n.onCounter?6:0),n.dir,0);}
+  if(a.kind==='in')for(const n of a.npcs){const o=n.o||(n.role==='gym'?{cap:false,body:'3'}:gbNpc(n.x*7+a.i));gbDrawChar(x2,o,n.x*TS,n.y*TS+(n.onCounter?6:0),n.dir,0);}
   if(AV.moving){
     if(AV.moving.done){AV.moving=null;advArrive();if(!AV.battle&&!AV.dlg){const q=AV.queued||AV.hold;AV.queued=null;if(q)advStep(q);}}}
   else if(AV.hold&&!AV.dlg&&!AV.battle)advStep(AV.hold);
@@ -2745,16 +2745,19 @@ const LEGS={D0:['....3113113.....','....311.113.....','....333.333.....'],D1:['.
 // Korrektur: Vorlagen auf 16 Zeichen bringen
 for(const g of [HEAD,FACE,BODY,LEGS])for(const k in g)g[k]=g[k].map(r=>(r+'................').slice(0,16));
 const SPRG={};
+const CFR={"D0": ["....33333333....", "...3222222223...", "..322220022223..", "..322222222223..", ".33333333333333.", "..333000000333..", "..330030030033..", "..300030030003..", "..300000000003..", "....33333333....", "...3220000223...", "..322200002223..", "..302200002203..", "...3333333333...", "....311..113....", "....333..333...."], "D1": ["....33333333....", "...3222222223...", "..322220022223..", "..322222222223..", ".33333333333333.", "..333000000333..", "..330030030033..", "..300030030003..", "..300000000003..", "....33333333....", "...3220000223...", "..322200002223..", "..302200002203..", "...3333333333...", "....311.3333....", "....333........."], "D2": ["....33333333....", "...3222222223...", "..322220022223..", "..322222222223..", ".33333333333333.", "..333000000333..", "..330030030033..", "..300030030003..", "..300000000003..", "....33333333....", "...3220000223...", "..322200002223..", "..302200002203..", "...3333333333...", "....3333.113....", ".........333...."], "U0": ["....33333333....", "...3222222223...", "..322222222223..", "..322222222223..", "..333333333333..", "..333333333333..", "..333333333333..", "..333333333333..", "...3300000033...", "....33000033....", "...3222222223...", "..322222222223..", "..302222222203..", "...3333333333...", "....311..113....", "....333..333...."], "U1": ["....33333333....", "...3222222223...", "..322222222223..", "..322222222223..", "..333333333333..", "..333333333333..", "..333333333333..", "..333333333333..", "...3300000033...", "....33000033....", "...3222222223...", "..322222222223..", "..302222222203..", "...3333333333...", "....311.3333....", "....333........."], "U2": ["....33333333....", "...3222222223...", "..322222222223..", "..322222222223..", "..333333333333..", "..333333333333..", "..333333333333..", "..333333333333..", "...3300000033...", "....33000033....", "...3222222223...", "..322222222223..", "..302222222203..", "...3333333333...", "....3333.113....", ".........333...."], "R0": [".....3333333....", "....322222223...", "...32222220003..", "...322222222223.", "...3333333333333", "..333300000003..", "..333000003003..", "..333000003003..", "..330000000033..", "...3300000333...", "....32200223....", "....32223223....", "....32230023....", "....33333333....", "....31111113....", "....33333333...."], "R1": [".....3333333....", "....322222223...", "...32222220003..", "...322222222223.", "...3333333333333", "..333300000003..", "..333000003003..", "..333000003003..", "..330000000033..", "...3300000333...", "....32200223....", "...302223223....", "...300322223....", "....3333333.....", "...311333113....", "...333...333...."]};
+const CHAIR={D:['....33333333....','...3333333333...','..333333333333..','..333333333333..','..333300003333..'],U:['....33333333....','...3333333333...','..333333333333..','..333333333333..','..333333333333..'],R:['.....3333333....','....333333333...','...33333333333..','...33333333333..','...33333330003..']};
 function gbChar(o,dir,f){const key=JSON.stringify(o)+dir+f;if(SPRG[key])return SPRG[key];
-  const side=dir==='l'||dir==='r',D=dir==='u'?'U':side?'R':'D';
-  const head=o.cap?HEAD['cap'+D]:HEAD['hair'+D],face=FACE[D],body=side?BODY[f?'R1':'R0']:BODY[D],legs=side?LEGS[f?'R1':'R0']:LEGS['D'+f];
-  const rows=[...head,...face,...body,...legs].slice(0,16);while(rows.length<16)rows.push('................');
+  const side=dir==='l'||dir==='r',D=dir==='u'?'U':side?'R':'D',fr=side?(f?1:0):f;let rows=CFR[D+fr].slice();
+  if(!o.cap)rows=CHAIR[D].concat(rows.slice(5));
+  const body=o.body||o.shirt||'2',capc=o.capc||'2';
   const cv=document.createElement('canvas');cv.width=cv.height=16;const c=cv.getContext('2d');
-  for(let y=0;y<16;y++)for(let x=0;x<16;x++){let ch=rows[y][dir==='l'?15-x:x];if(ch==='.')continue;if(ch==='h')ch=o.hair;else if(ch==='b')ch=o.shirt;c.fillStyle=GBP[+ch];c.fillRect(x,y,1,1);}
-  if(o.long&&!side){c.fillStyle=GBP[+o.hair];c.fillRect(3,5,1,4);c.fillRect(12,5,1,4);c.fillStyle=GBP[3];c.fillRect(2,5,1,4);c.fillRect(13,5,1,4);}
+  for(let y=0;y<16;y++)for(let x=0;x<16;x++){let ch=rows[y][dir==='l'?15-x:x];if(ch==='.')continue;
+    if(ch==='2'&&y>=10&&y<=12)ch=body;else if(ch==='2'&&y<5&&o.cap)ch=capc;c.fillStyle=GBP[+ch];c.fillRect(x,y,1,1);}
+  if(o.long){c.fillStyle=GBP[3];if(!side){c.fillRect(1,5,2,6);c.fillRect(13,5,2,6);}else{const lx=dir==='l'?12:2;c.fillRect(lx,5,2,6);}}
   return SPRG[key]=cv;}
-const GB_PLAYER={cap:true,shirt:'1',hair:'2'};
-const gbNpc=seed=>({cap:false,hair:['1','2','3'][seed%3],shirt:['0','1','2'][(seed>>1)%3],long:seed%4===1});
+const GB_PLAYER={cap:true,body:'2'};
+const gbNpc=seed=>({cap:seed%5===0,body:['1','2','3'][seed%3],capc:'3',long:seed%4===1});
 function gbDrawChar(c,o,px,py,dir,f){c.drawImage(gbChar(o,dir,f),Math.round(px),Math.round(py-1-(f?1:0)));}
 // --- Kachel-Zuordnung ---
 function gbGround(th){return th.g==='grass'||th.g==='lush'?'grass':th.g;}
