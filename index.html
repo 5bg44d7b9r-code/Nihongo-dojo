@@ -1367,9 +1367,11 @@ const ROOMS=[
  {id:'main',jp:'ねこカフェ',ro:'neko kafe',de:'Café',price:0},
  {id:'washitsu',jp:'わしつ',ro:'washitsu',de:'Japanisches Zimmer',price:400},
  {id:'daidokoro',jp:'だいどころ',ro:'daidokoro',de:'Küche',price:500},
- {id:'niwa',jp:'にわ',ro:'niwa',de:'Garten',price:600},
+ {id:'nekobeya',jp:'ねこべや',ro:'nekobeya',de:'Katzenzimmer mit Katzenklappe',price:700},
+ {id:'niwa',jp:'にわ',ro:'niwa',de:'Garten',price:600,need:'nekobeya'},
  {id:'okujou',jp:'おくじょう',ro:'okujou',de:'Dachterrasse',price:800},
- {id:'nekobeya',jp:'ねこべや',ro:'nekobeya',de:'Katzenzimmer mit Katzenklappe',price:700}
+ {id:'shosai',jp:'しょさい',ro:'shosai',de:'Bibliothek',price:900},
+ {id:'ofuro',jp:'おふろ',ro:'ofuro',de:'Badezimmer',price:1000}
 ];
 const ROOMM=Object.fromEntries(ROOMS.map(r=>[r.id,r]));
 const SHOP=[
@@ -1454,8 +1456,26 @@ const SHOP=[
  {id:'ranpu',kind:'deco',room:'nekobeya',jp:'ランプ',ro:'ranpu',de:'Lampe',emo:'💡',price:60,d:[['#6B4A30',62,0,1,10],['#F7D36B',57,10,11,6],['#FFF3B0',59,16,7,2]]},
  {id:'hanmokku',kind:'deco',room:'okujou',jp:'ハンモック',ro:'hanmokku',de:'Hängematte',emo:'🏝️',price:220,sleep:[36,118],d:[['#6B4A30',10,96,3,32],['#6B4A30',60,96,3,32],['#E06A52',13,114,47,6],['#F7D36B',13,116,47,1]]}
 ];
+SHOP.push(
+ {"id": "sofa", "kind": "deco", "room": "main", "jp": "ソファ", "ro": "sofa", "de": "Sofa", "emo": "🛋️", "price": 220, "sleep": [40, 146], "d": [["#6B3A5A", 16, 118, 48, 18], ["#8A4A72", 18, 120, 44, 14], ["#8A4A72", 14, 136, 52, 12], ["#A8628E", 16, 137, 48, 3], ["#6B3A5A", 10, 126, 7, 22], ["#6B3A5A", 63, 126, 7, 22], ["#3A2A20", 16, 148, 3, 4], ["#3A2A20", 61, 148, 3, 4]]},
+ {"id": "suisou", "kind": "deco", "room": "main", "jp": "すいそう", "ro": "suisou", "de": "Aquarium", "emo": "🐠", "price": 260, "d": [["#6B4A30", 140, 120, 36, 26], ["#5A3A24", 140, 120, 36, 2], ["#2A2220", 138, 92, 40, 28], ["#5AA8D8", 140, 94, 36, 24], ["#7FC4E8", 140, 94, 36, 4], ["#E8823A", 148, 104, 5, 3], ["#F7D36B", 162, 110, 4, 2], ["#3E9A4E", 170, 104, 2, 14], ["#3E9A4E", 144, 110, 2, 8], ["#E8F8FF", 156, 99, 1, 1], ["#E8F8FF", 157, 96, 1, 1]]},
+ {"id": "monsutera", "kind": "deco", "room": "main", "jp": "モンステラ", "ro": "monsutera", "de": "Zimmerpflanze", "emo": "🪴", "price": 90, "d": [["#2F7A3A", 144, 118, 26, 22], ["#4F9A48", 148, 113, 18, 10], ["#2F7A3A", 139, 126, 8, 8], ["#4F9A48", 166, 124, 8, 6], ["#C9A24A", 150, 140, 14, 14], ["#A8823A", 150, 140, 14, 2]]},
+ {"id": "daruma", "kind": "deco", "room": "washitsu", "jp": "だるま", "ro": "daruma", "de": "Daruma", "emo": "🎎", "price": 70, "d": [["#C23A2E", 96, 140, 14, 14], ["#D9574A", 97, 139, 12, 4], ["#F4F1EC", 99, 143, 8, 5], ["#2A2220", 101, 144, 1, 1], ["#2A2220", 105, 144, 1, 1], ["#D9A441", 100, 150, 6, 1]]},
+ {"id": "andon", "kind": "deco", "room": "washitsu", "jp": "あんどん", "ro": "andon", "de": "Papierlampe", "emo": "🏮", "price": 90, "d": [["#4A3424", 150, 120, 14, 2], ["#F4EEDC", 151, 122, 12, 22], ["#F7E3A0", 152, 124, 10, 18], ["#4A3424", 150, 144, 14, 2], ["#4A3424", 151, 146, 2, 6], ["#4A3424", 161, 146, 2, 6]]},
+ {"id": "nekotonneru", "kind": "deco", "room": "nekobeya", "jp": "ねこトンネル", "ro": "neko tonneru", "de": "Katzentunnel", "emo": "🌀", "price": 110, "sleep": [146, 152], "d": [["#6B8FC2", 120, 140, 52, 14], ["#8FB0DC", 120, 140, 52, 4], ["#2A2A3A", 117, 142, 6, 11], ["#2A2A3A", 169, 142, 6, 11], ["#5A7AB0", 140, 140, 1, 14], ["#5A7AB0", 152, 140, 1, 14]]},
+ {"id": "tsumetogi", "kind": "deco", "room": "nekobeya", "jp": "つめとぎ", "ro": "tsumetogi", "de": "Kratzbrett", "emo": "🟫", "price": 60, "d": [["#C9A878", 60, 146, 30, 8], ["#B8946A", 60, 148, 30, 1], ["#B8946A", 60, 151, 30, 1], ["#8A6A48", 62, 146, 1, 8]]},
+ {"id": "torii", "kind": "deco", "room": "niwa", "jp": "とりい", "ro": "torii", "de": "Torii-Tor", "emo": "⛩️", "price": 350, "d": [["#2A2220", 58, 38, 64, 3], ["#C23A2E", 60, 41, 60, 6], ["#C23A2E", 66, 54, 48, 4], ["#C23A2E", 70, 47, 6, 70], ["#C23A2E", 104, 47, 6, 70], ["#2A2220", 69, 114, 8, 4], ["#2A2220", 103, 114, 8, 4]]},
+ {"id": "tento", "kind": "deco", "room": "okujou", "jp": "テント", "ro": "tento", "de": "Zelt", "emo": "⛺", "price": 200, "sleep": [156, 150], "d": [["#3A8DC1", 152, 118, 6, 4], ["#3A8DC1", 149, 122, 12, 4], ["#3A8DC1", 146, 126, 18, 4], ["#3A8DC1", 143, 130, 24, 4], ["#3A8DC1", 140, 134, 30, 4], ["#3A8DC1", 137, 138, 36, 4], ["#3A8DC1", 134, 142, 42, 4], ["#3A8DC1", 131, 146, 48, 4], ["#2A5A88", 150, 138, 10, 12], ["#E0A526", 126, 150, 52, 3]]},
+ {"id": "hondana", "kind": "deco", "room": "shosai", "jp": "ほんだな", "ro": "hondana", "de": "Bücherregal", "emo": "📚", "price": 150, "d": [["#6B4A30", 10, 30, 40, 92], ["#4A3424", 12, 32, 36, 88], ["#6B4A30", 12, 58, 36, 2], ["#6B4A30", 12, 88, 36, 2], ["#C23A2E", 13, 40, 4, 18], ["#3A6FD8", 18, 40, 4, 16], ["#E0A526", 23, 40, 4, 14], ["#4F9A48", 28, 40, 4, 18], ["#8E6AD8", 33, 40, 4, 16], ["#E8823A", 38, 40, 4, 14], ["#F4F1EC", 43, 40, 4, 18], ["#C23A2E", 13, 70, 4, 18], ["#3A6FD8", 18, 70, 4, 16], ["#E0A526", 23, 70, 4, 14], ["#4F9A48", 28, 70, 4, 18], ["#8E6AD8", 33, 70, 4, 16], ["#E8823A", 38, 70, 4, 14], ["#F4F1EC", 43, 70, 4, 18], ["#C23A2E", 13, 100, 4, 18], ["#3A6FD8", 18, 100, 4, 16], ["#E0A526", 23, 100, 4, 14], ["#4F9A48", 28, 100, 4, 18], ["#8E6AD8", 33, 100, 4, 16], ["#E8823A", 38, 100, 4, 14], ["#F4F1EC", 43, 100, 4, 18]]},
+ {"id": "tsukue", "kind": "deco", "room": "shosai", "jp": "つくえ", "ro": "tsukue", "de": "Schreibtisch", "emo": "🖋️", "price": 140, "d": [["#6B4A30", 100, 112, 18, 3], ["#8A5A36", 80, 110, 56, 5], ["#6B4A30", 82, 115, 4, 28], ["#6B4A30", 130, 115, 4, 28], ["#7A4C2C", 112, 115, 18, 10], ["#D9A441", 120, 119, 3, 1], ["#2A2A3A", 88, 98, 2, 12], ["#F7D36B", 84, 94, 10, 5], ["#C23A2E", 108, 106, 14, 4], ["#F4F1EC", 109, 105, 12, 1]]},
+ {"id": "chikyuugi", "kind": "deco", "room": "shosai", "jp": "ちきゅうぎ", "ro": "chikyuugi", "de": "Globus", "emo": "🌍", "price": 120, "d": [["#6B4A30", 156, 140, 14, 3], ["#6B4A30", 162, 128, 2, 12], ["#3A7AC2", 154, 110, 18, 18], ["#4F9A48", 157, 114, 6, 5], ["#4F9A48", 164, 120, 5, 6], ["#D9A441", 152, 116, 2, 6]]},
+ {"id": "gaku", "kind": "deco", "room": "shosai", "jp": "がく", "ro": "gaku", "de": "Bild", "emo": "🖼️", "price": 80, "d": [["#8A5A36", 90, 20, 30, 24], ["#9FD3F0", 92, 22, 26, 20], ["#4F9A48", 92, 34, 26, 8], ["#F4F1EC", 104, 26, 6, 3]]},
+ {"id": "ahiru", "kind": "deco", "room": "ofuro", "jp": "アヒル", "ro": "ahiru", "de": "Badeente", "emo": "🦆", "price": 30, "d": [["#F7D36B", 40, 146, 10, 7], ["#F7D36B", 46, 141, 6, 6], ["#E8823A", 52, 144, 3, 2], ["#2A2220", 49, 143, 1, 1]]},
+ {"id": "oke", "kind": "deco", "room": "ofuro", "jp": "おけ", "ro": "oke", "de": "Holzeimer", "emo": "🪣", "price": 40, "d": [["#C9A24A", 70, 142, 16, 12], ["#A8823A", 70, 145, 16, 1], ["#A8823A", 70, 150, 16, 1], ["#D9B86A", 71, 142, 14, 2]]},
+ {"id": "taoru", "kind": "deco", "room": "ofuro", "jp": "タオル", "ro": "taoru", "de": "Handtücher", "emo": "🧺", "price": 50, "d": [["#9A9A9A", 40, 40, 30, 2], ["#F2B6C6", 42, 42, 12, 22], ["#8FC6E8", 56, 42, 12, 18]]}
+);
 const SHOPM=Object.fromEntries(SHOP.map(s=>[s.id,s]));
-const CW=144,CH=150;let cafeTab='food',CAFE_RT={},CAFE_LOOP=0,SPR={},CAFE_BG=null,CAFE_BGKEY='';
+const CW=192,CH=176,CDX=CW-144;let cafeTab='food',CAFE_RT={},CAFE_LOOP=0,SPR={},CBGC={},CEDIT=false,CSW={dx:0,nb:null};
 function earn(xp){S.yen=(S.yen||0)+Math.max(1,Math.round(xp/5));}
 function cafeBoost(n){if(!S.cafe)return;for(const id in S.cafe.cats){const k=S.cafe.cats[id];k.mood=Math.min(100,k.mood+n);}}
 // --- Pixel-Sprites ---
@@ -1534,16 +1554,31 @@ function catSprite(cat,pose){
   x.putImageData(new ImageData(out,32,32),0,0);
   return SPR[key]=c;
 }
-const FLOORY={main:76,washitsu:76,daidokoro:76,nekobeya:76,niwa:70,okujou:92};
-const DSLOT={floor:[[26,146],[72,148],[118,146],[44,122],[100,122],[72,108],[130,118],[14,118]],wall:[[26,0],[72,0],[118,0],[50,0],[96,0]]};
-function decoBox(s){if(s._bb)return s._bb;let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const [,x,y,w,h] of s.d){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x+w);d=Math.max(d,y+h);}return s._bb={x0:a,y0:b,x1:c,y1:d,wall:['tokei','fuurin','chouchin','kakejiku','kabedana'].includes(s.id)&&d<=80};}
+const FLOORY={main:76,washitsu:76,daidokoro:76,nekobeya:76,niwa:70,okujou:92,shosai:76,ofuro:76};
+const DSLOT={floor:[[30,166],[84,168],[138,166],[176,160],[56,134],[112,134],[160,124],[20,124]],wall:[[30,0],[84,0],[138,0],[60,0],[112,0],[170,0]]};
+function decoBox(s){if(s._bb)return s._bb;let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const [,x,y,w,h] of s.d){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x+w);d=Math.max(d,y+h);}return s._bb={x0:a,y0:b,x1:c,y1:d,wall:['tokei','fuurin','chouchin','kakejiku','kabedana','taoru','gaku'].includes(s.id)&&d<=80};}
 function decoOff(s,room,slot){const bb=decoBox(s),L=bb.wall?DSLOT.wall:DSLOT.floor,[sx,sy0]=L[slot%L.length],sy=bb.wall?(FLOORY[room]||76)-6:Math.min(CH-2,Math.max((FLOORY[room]||76)+18,sy0));return [Math.round(sx-(bb.x0+bb.x1)/2),Math.round(sy-bb.y1)];}
 const decoMovable=s=>s.kind==='deco'&&s.id!=='hoiiru';
+const CFIX={main:[[8,8,44,38],[160,9,30,32],[174,140,18,12],[6,130,16,10]],washitsu:[[148,4,42,68],[6,130,16,10]],daidokoro:[[38,30,22,22],[160,12,26,64],[6,130,16,10]],
+ nekobeya:[[2,22,26,108],[84,8,44,38],[6,130,16,10]],niwa:[[162,74,18,30],[12,132,48,14],[2,10,16,56],[6,130,16,10]],okujou:[[2,98,18,24],[170,98,18,24],[6,130,16,10]],shosai:[[136,8,44,38],[6,130,16,10]],ofuro:[[120,104,66,48],[6,130,16,10]]};
+function decoIn(room){const own=S.cafe.own;return SHOP.filter(q=>q.kind==='deco'&&q.room===room&&own[q.id]&&q.id!=='hoiiru').map(q=>[q,null]).concat(decoPlaced(room));}
+function decoPos(room,q,sl){const P=(S.cafe.pos||{})[room];if(P&&P[q.id])return P[q.id];return q.room===room?[0,0]:decoOff(q,room,sl||0);}
+function decoRect(room,q,sl){const b=decoBox(q),[dx,dy]=decoPos(room,q,sl);return [b.x0+dx,b.y0+dy,b.x1-b.x0,b.y1-b.y0];}
+const rOver=(a,b)=>a[0]<b[0]+b[2]+1&&b[0]<a[0]+a[2]+1&&a[1]<b[1]+b[3]+1&&b[1]<a[1]+a[3]+1;
+function decoAuto(room,only){const c=S.cafe;c.pos=c.pos||{};c.pos[room]=c.pos[room]||{};const P=c.pos[room],taken=(CFIX[room]||[]).slice(),its=decoIn(room);
+  if(room==='nekobeya'&&c.own.hoiiru)taken.push([WX-WR-2,WY-WR-2,WR*2+4,WR*2+8]);
+  for(const [q,sl] of its){let r=decoRect(room,q,sl);const fix=only&&q.id!==only;
+    if(!fix&&(taken.some(t=>rOver(t,r))||r[0]<0||r[0]+r[2]>CW||r[1]+r[3]>CH)){const b=decoBox(q),wall=b.wall,w=r[2],h=r[3],fy=FLOORY[room]||76;let best=null,bd=1e9;
+      const y0=wall?0:Math.max(fy+10-h,0),y1=wall?Math.max(0,fy-h-2):CH-h-1;
+      for(let y=y0;y<=y1;y+=2)for(let x=1;x<=CW-w-1;x+=2){const cand=[x,y,w,h];if(taken.some(t=>rOver(t,cand)))continue;const d=Math.hypot(x-r[0],(y-r[1])*1.4);if(d<bd){bd=d;best=cand;}}
+      if(best){const [dx0,dy0]=decoPos(room,q,sl);P[q.id]=[dx0+best[0]-r[0],dy0+best[1]-r[1]];r=best;}}
+    taken.push(r);}
+  save();}
 function decoPlaced(room){const P=(S.cafe.place||{})[room]||{};return Object.keys(P).map(id=>[SHOPM[id],P[id]]).filter(([s])=>s&&S.cafe.own[s.id]&&s.room!==room);}
-function decoSleep(room){const own=S.cafe.own;return SHOP.filter(q=>q.sleep&&q.room===room&&own[q.id]).map(q=>q.sleep).concat(decoPlaced(room).filter(([q])=>q.sleep).map(([q,sl])=>{const [dx,dy]=decoOff(q,room,sl);return [q.sleep[0]+dx,q.sleep[1]+dy];}));}
-function cafeBg(){
-  const c0=S.cafe,own=c0.own,room=c0.room||'main',hr=new Date().getHours(),tk=hr>=7&&hr<17?'d':hr>=17&&hr<20?'e':'n',fest=festival(),lb=(c0.litter||0)>70?2:(c0.litter||0)>40?1:0,key=room+'|'+Object.keys(own).sort().join()+'|'+JSON.stringify((c0.place||{})[room]||{})+'|'+tk+'|'+(fest?fest[4]:'')+'|'+lb;
-  if(CAFE_BG&&CAFE_BGKEY===key)return CAFE_BG;CAFE_BGKEY=key;
+function decoSleep(room){return decoIn(room).filter(([q])=>q.sleep).map(([q,sl])=>{const [dx,dy]=decoPos(room,q,sl);return [q.sleep[0]+dx,q.sleep[1]+dy];});}
+function cafeBg(rm){
+  const c0=S.cafe,own=c0.own,room=rm||c0.room||'main',hr=new Date().getHours(),tk=hr>=7&&hr<17?'d':hr>=17&&hr<20?'e':'n',fest=festival(),lb=(c0.litter||0)>70?2:(c0.litter||0)>40?1:0,key=room+'|'+Object.keys(own).sort().join()+'|'+JSON.stringify((c0.place||{})[room]||{})+JSON.stringify((c0.pos||{})[room]||{})+'|'+tk+'|'+(fest?fest[4]:'')+'|'+lb;
+  const cch=CBGC[room];if(cch&&cch.k===key)return cch.c;
   const c=document.createElement('canvas');c.width=CW;c.height=CH;const x=c.getContext('2d');const R=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w,h);};
   const sky=tk==='d'?['#9FD3F0','#CDEBFA']:tk==='e'?['#F2A46B','#F7C88E']:['#1F2A52','#2E3B6B'];
   const win=(wx,wy)=>{R('#6B4A30',wx,wy,44,38);R(sky[0],wx+3,wy+3,38,32);R(sky[1],wx+3,wy+19,38,16);
@@ -1570,48 +1605,56 @@ function cafeBg(){
     R('#6FA35A',0,66,CW,CH-66);for(let k=0;k<70;k++){const a=(k*37)%CW,b=70+((k*53)%78);R('#5E9150',a,b,2,1);R('#5E9150',a+1,b-1,1,1);}
     R('#9A9A9A',6,134,14,5);R('#B0B0B0',7,133,12,2);
   }else if(room==='nekobeya'){
-    R('#F2D4D8',0,0,CW,76);for(let k=0;k<16;k++){const a=34+(k*29)%100,b=6+(k*19)%56;R('#E3AEB8',a,b,3,3);R('#E3AEB8',a-2,b-2,1,1);R('#E3AEB8',a+1,b-3,1,1);R('#E3AEB8',a+4,b-2,1,1);}R('#C98A96',0,70,CW,6);R('#A86A76',0,70,CW,1);
+    R('#F2D4D8',0,0,CW,76);for(let k=0;k<16;k++){const a=34+(k*29)%(CW-44),b=6+(k*19)%56;R('#E3AEB8',a,b,3,3);R('#E3AEB8',a-2,b-2,1,1);R('#E3AEB8',a+1,b-3,1,1);R('#E3AEB8',a+4,b-2,1,1);}R('#C98A96',0,70,CW,6);R('#A86A76',0,70,CW,1);
     R('#E8BFC6',0,76,CW,CH-76);for(let y=78;y<CH;y+=6)for(let xx=(y%12?3:0);xx<CW;xx+=6)R('#DDAFB8',xx,y,2,1);win(84,8);
     // Tür mit Katzenklappe (links)
     R('#6B4A30',2,22,26,108);R('#9A6A42',4,24,22,104);R('#B5814F',6,26,18,48);R('#B5814F',6,78,18,20);R('#E0A526',22,76,2,4);
     R('#4A3424',7,108,16,18);R('#2A2220',8,109,14,16);
     R('#9A9A9A',6,134,14,5);R('#B0B0B0',7,133,12,2);
+  }else if(room==='shosai'){
+    R('#3E5A48',0,0,CW,76);for(let i=0;i<CW;i+=24)R('#35503F',i,0,1,56);R('#6B4A30',0,56,CW,20);for(let i=0;i<CW;i+=16)R('#5A3E28',i,56,1,20);R('#4A3424',0,56,CW,2);
+    R('#7A5232',0,76,CW,CH-76);for(let y=76;y<CH;y+=6)for(let xx=((y/6)%2)*8;xx<CW;xx+=16){R('#6A4528',xx,y,8,1);R('#8A5E3A',xx+8,y+3,8,1);}win(136,8);
+    R('#B83A2E',6,134,14,5);R('#D9574A',7,133,12,2);
+  }else if(room==='ofuro'){
+    R('#DCEEF4',0,0,CW,76);for(let i=0;i<CW;i+=8)R('#BFDCE6',i,0,1,76);for(let y=0;y<76;y+=8)R('#BFDCE6',0,y,CW,1);R('#8FB8C8',0,72,CW,4);
+    for(let y=76;y<CH;y+=10)for(let xx=0;xx<CW;xx+=10)R((xx/10+(y-76)/10)%2?'#9AA6AE':'#B4BEC6',xx,y,10,10);
+    R('#A8783A',120,104,66,48);R('#C9965A',122,106,62,10);R('#6FB6E0',124,108,58,6);R('#8FD0F0',126,109,20,1);R('#8A5A2A',120,116,66,1);R('#8A5A2A',120,130,66,1);
+    x.fillStyle='rgba(255,255,255,.55)';for(const [a,b] of [[132,96],[146,92],[160,98],[172,94]])x.fillRect(a,b,2,6);
+    R('#9A9A9A',6,134,14,5);R('#B0B0B0',7,133,12,2);
   }else{ // okujou
     const g=x.createLinearGradient(0,0,0,92);g.addColorStop(0,sky[0]);g.addColorStop(1,sky[1]);x.fillStyle=g;x.fillRect(0,0,CW,92);
     if(tk==='n'){R('#F3E9C8',20,12,6,6);for(let k=0;k<25;k++)R('#FFFFFF',(k*41)%CW,(k*23)%50,1,1);}else{R('#FFFFFF',90,14,14,3);R('#FFFFFF',94,12,6,2);}
-    const bl=[[0,62,18],[18,54,14],[32,68,20],[52,48,12],[64,60,22],[86,52,16],[102,64,14],[116,44,28]];for(const [bx,by,bw] of bl){R('#3A4060',bx,by,bw,92-by);for(let wy=by+4;wy<88;wy+=6)for(let wx=bx+3;wx<bx+bw-2;wx+=5)if(((wx*7+wy*3)%5)<(tk==='n'?3:1))R(tk==='n'?'#F7D36B':'#8A9AC0',wx,wy,2,2);}
+    const bl=[[0,62,18],[18,54,14],[32,68,20],[52,48,12],[64,60,22],[86,52,16],[102,64,14],[116,44,28],[144,58,18],[162,50,14],[176,66,16]];for(const [bx,by,bw] of bl){R('#3A4060',bx,by,bw,92-by);for(let wy=by+4;wy<88;wy+=6)for(let wx=bx+3;wx<bx+bw-2;wx+=5)if(((wx*7+wy*3)%5)<(tk==='n'?3:1))R(tk==='n'?'#F7D36B':'#8A9AC0',wx,wy,2,2);}
     planks(92,'#9A7A5A','#7E6246',7);R('#8A8A9A',0,86,CW,2);for(let i=0;i<CW;i+=12)R('#8A8A9A',i,86,2,8);
     R('#B83A2E',6,134,14,5);R('#D9574A',7,133,12,2);
   }
 
   // Eigene Note für jeden Raum
-  if(room==='main'){R('#2F3A33',112,10,28,30);R('#8A5A36',111,9,30,1);R('#8A5A36',111,40,30,1);x.fillStyle='#F4F1EC';x.font='bold 6px sans-serif';x.textAlign='center';x.fillText('メニュー',126,17);R('#E8E1D6',116,21,14,1);R('#E8E1D6',116,25,18,1);R('#E8E1D6',116,29,12,1);R('#F7D36B',116,33,8,1);
+  if(room==='main'){x.save();x.translate(CDX+2,0);R('#2F3A33',112,10,28,30);R('#8A5A36',111,9,30,1);R('#8A5A36',111,40,30,1);x.fillStyle='#F4F1EC';x.font='bold 6px sans-serif';x.textAlign='center';x.fillText('メニュー',126,17);R('#E8E1D6',116,21,14,1);R('#E8E1D6',116,25,18,1);R('#E8E1D6',116,29,12,1);R('#F7D36B',116,33,8,1);x.restore();
     for(const lx of [64,100]){R('#3A3A3A',lx,0,1,10);R('#E0A526',lx-4,10,9,4);R('#FFF3B0',lx-3,14,7,1);}}
-  else if(room==='washitsu'){R('#6B4A30',100,4,42,68);R('#8A6A4A',102,6,38,64);R('#F4EFE3',112,10,18,40);R('#6B4A30',110,9,22,2);R('#6B4A30',110,50,22,2);x.fillStyle='#2A2220';x.font='bold 12px serif';x.textAlign='center';x.fillText('猫',121,28);x.font='9px serif';x.fillText('◡',121,40);
-    R('#5A6A3A',114,60,14,8);R('#3E7A3A',118,54,2,6);R('#E8506A',117,52,4,3);R('#6B4A30',2,4,1,68);R('#6B4A30',50,4,1,68);}
-  else if(room==='daidokoro'){R('#E8E8EC',116,12,24,64);R('#CFD2DA',116,40,24,1);R('#9AA0AE',136,20,1,12);R('#9AA0AE',136,46,1,14);R('#BFC4CE',117,13,22,1);
+  else if(room==='washitsu'){x.save();x.translate(CDX+2,0);R('#6B4A30',100,4,42,68);R('#8A6A4A',102,6,38,64);R('#F4EFE3',112,10,18,40);R('#6B4A30',110,9,22,2);R('#6B4A30',110,50,22,2);x.fillStyle='#2A2220';x.font='bold 12px serif';x.textAlign='center';x.fillText('猫',121,28);x.font='9px serif';x.fillText('◡',121,40);
+    R('#5A6A3A',114,60,14,8);R('#3E7A3A',118,54,2,6);R('#E8506A',117,52,4,3);x.restore();R('#6B4A30',2,4,1,68);R('#6B4A30',50,4,1,68);}
+  else if(room==='daidokoro'){x.save();x.translate(CDX+4,0);R('#E8E8EC',116,12,24,64);R('#CFD2DA',116,40,24,1);R('#9AA0AE',136,20,1,12);R('#9AA0AE',136,46,1,14);R('#BFC4CE',117,13,22,1);x.restore();
     R('#3A3A3A',40,48,20,4);R('#6B6B6B',44,40,12,8);R('#8A8A8A',43,39,14,2);x.fillStyle='rgba(255,255,255,.5)';x.fillRect(48,32,1,5);x.fillRect(51,30,1,6);
     R('#8A8A8A',10,8,1,10);R('#6B6B6B',6,18,10,3);R('#8A8A8A',22,8,1,12);R('#B8B0A4',20,20,5,5);}
-  else if(room==='niwa'){R('#7A7A7A',118,96,12,4);R('#9A9A9A',120,82,8,14);R('#F7D36B',122,86,4,4);R('#7A7A7A',116,78,16,4);R('#8A8A8A',119,74,10,4);
+  else if(room==='niwa'){x.save();x.translate(CDX,0);R('#7A7A7A',118,96,12,4);R('#9A9A9A',120,82,8,14);R('#F7D36B',122,86,4,4);R('#7A7A7A',116,78,16,4);R('#8A8A8A',119,74,10,4);x.restore();
     x.fillStyle='#3A8DC1';x.beginPath();x.ellipse(36,140,22,6,0,0,7);x.fill();R('#6FB6E0',24,139,8,1);R('#E07A2A',40,140,3,1);
     for(const bx of [2,8,14]){R('#6FA35A',bx,10,3,56);for(let y=16;y<66;y+=10)R('#4E7A3A',bx,y,3,1);}}
-  else if(room==='okujou'){for(let i=0;i<9;i++){const lx=6+i*16,ly=20+Math.sin(i*1.3)*3;R('#3A3A3A',lx,ly-1,16,1);R(['#E8506A','#F7D36B','#6FB6E0','#9BC46A'][i%4],lx+7,ly,3,3);}
-    for(const px of [4,124]){R('#B86A3A',px,112,14,10);x.fillStyle='#3E9A4E';x.beginPath();x.arc(px+7,108,8,0,7);x.fill();}}
+  else if(room==='okujou'){for(let i=0;i<12;i++){const lx=6+i*16,ly=20+Math.sin(i*1.3)*3;R('#3A3A3A',lx,ly-1,16,1);R(['#E8506A','#F7D36B','#6FB6E0','#9BC46A'][i%4],lx+7,ly,3,3);}
+    for(const px of [4,124+CDX]){R('#B86A3A',px,112,14,10);x.fillStyle='#3E9A4E';x.beginPath();x.arc(px+7,108,8,0,7);x.fill();}}
   if(fest&&FDECO[fest[4]]&&(room==='main'||room==='niwa'||(room==='okujou'&&fest[4]==='kodomonohi')))for(const [col,a,b,w,hh] of FDECO[fest[4]])R(col,a+(room==='okujou'?0:0),b,w,hh);
-  for(const s of SHOP)if(s.kind==='deco'&&s.room===room&&own[s.id])for(const [col,a,b,w,hh] of s.d)R(col,a,b,w,hh);
-  for(const [s,sl] of decoPlaced(room).sort((p,q)=>decoBox(p[0]).y1-decoBox(q[0]).y1)){const [dx,dy]=decoOff(s,room,sl);for(const [col,a,b,w,hh] of s.d)R(col,a+dx,b+dy,w,hh);}
-  if(room==='main'){R('#6B8FC2',128,134,14,8);R('#E8DCC8',129,134,12,2);if(lb>0){R('#8A6A3A',131,134,2,1);R('#8A6A3A',136,134,2,1);}if(lb>1){R('#8A6A3A',133,135,2,1);R('#7FA65A',131,128,1,3);R('#7FA65A',134,126,1,3);R('#7FA65A',137,128,1,3);}}
-  if(room==='main'&&own.tawaa)for(let y=36;y<124;y+=4)R('#B8A07E',128,y,6,1);
-  return CAFE_BG=c;
+  for(const [s,sl] of decoIn(room).map(([q,sl])=>[q,sl,decoRect(room,q,sl)]).sort((p,q)=>(decoBox(p[0]).wall?0:1)-(decoBox(q[0]).wall?0:1)||(p[2][1]+p[2][3])-(q[2][1]+q[2][3]))){const [dx,dy]=decoPos(room,s,sl);for(const [col,a,b,w,hh] of s.d)R(col,a+dx,b+dy,w,hh);if(s.id==='tawaa')for(let y=36;y<124;y+=4)R('#B8A07E',128+dx,y+dy,6,1);}
+  if(room==='main'){x.save();x.translate(CDX,8);R('#6B8FC2',128,134,14,8);R('#E8DCC8',129,134,12,2);if(lb>0){R('#8A6A3A',131,134,2,1);R('#8A6A3A',136,134,2,1);}if(lb>1){R('#8A6A3A',133,135,2,1);R('#7FA65A',131,128,1,3);R('#7FA65A',134,126,1,3);R('#7FA65A',137,128,1,3);}x.restore();}
+  CBGC[room]={k:key,c};return c;
 }
 function cafeRT(id){
-  if(!CAFE_RT[id]){CAFE_RT[id]={x:20+Math.random()*104,y:100+Math.random()*38,state:'sit',t:1+Math.random()*3,dir:Math.random()<.5?1:-1,tx:0,bub:null,bubT:0,anim:0};}
+  if(!CAFE_RT[id]){CAFE_RT[id]={x:20+Math.random()*(CW-40),y:100+Math.random()*(CH-112),state:'sit',t:1+Math.random()*3,dir:Math.random()<.5?1:-1,tx:0,bub:null,bubT:0,anim:0};}
   return CAFE_RT[id];
 }
 function cafeSay(id,txt,de,sec){const r=cafeRT(id);r.bub=[txt,de];r.bubT=sec||6;}
 // ---------- Neko-Café: das ganze Haus von oben ----------
-const HPOS={washitsu:[0,0],main:[1,0],daidokoro:[2,0],nekobeya:[0,1],niwa:[1,1],okujou:[2,1]};
-const RWD=64,RHT=56,HW=3*RWD+4,HH=2*RHT+4;
+const HPOS={washitsu:[0,0],main:[1,0],daidokoro:[2,0],shosai:[3,0],nekobeya:[0,1],niwa:[1,1],okujou:[2,1],ofuro:[3,1]};
+const RWD=64,RHT=56,HW=4*RWD+4,HH=2*RHT+4;
 let OVR={},HOUSE_LOOP=0,HOUSE_LAST=0,HOUSE_BG=null,HOUSE_BGKEY='';
 const hRect=id=>{const [cx,cy]=HPOS[id];return{x:2+cx*RWD,y:2+cy*RHT,w:RWD,h:RHT};};
 const hOpen=id=>!!(S.cafe&&S.cafe.rooms&&S.cafe.rooms[id]);
@@ -1665,12 +1708,14 @@ function houseBg(){
       for(const [a,b] of [[10,10],[18,20],[26,30],[34,40]]){x.fillStyle='#A8A49A';x.beginPath();x.ellipse(ix+a,iy+b,3.5,2.5,0,0,7);x.fill();}
       for(const [a,b] of [[8,40],[50,8]]){x.fillStyle='#2F7A3A';x.beginPath();x.arc(ix+a,iy+b,5,0,7);x.fill();}
       R('#9A9A9A',ix+iw-8,iy+4,5,5);R('#C9C3B8',ix+iw-7,iy+5,3,3);}
+    else if(id==='shosai'){R('#7A5232',ix,iy,iw,ih);for(let yy=iy;yy<iy+ih;yy+=4)R('#6A4528',ix,yy,iw,1);R('#4A3424',ix+2,iy+2,iw-4,8);for(let xx=ix+3;xx<ix+iw-3;xx+=3)R(['#C23A2E','#3A6FD8','#E0A526','#4F9A48'][(xx/3|0)%4],xx,iy+3,2,6);R('#8A5A36',ix+20,iy+24,24,12);}
+    else if(id==='ofuro'){for(let yy=iy;yy<iy+ih;yy+=6)for(let xx=ix;xx<ix+iw;xx+=6)R(((xx-ix)/6+(yy-iy)/6)%2?'#B4BEC6':'#9AA6AE',xx,yy,6,6);R('#A8783A',ix+iw-30,iy+ih-26,26,22);R('#6FB6E0',ix+iw-27,iy+ih-23,20,16);}
     else if(id==='okujou'){R('#A89E90',ix,iy,iw,ih);for(let yy=iy;yy<iy+ih;yy+=10)R('#968C7E',ix,yy,iw,1);for(let xx=ix;xx<ix+iw;xx+=10)R('#968C7E',xx,iy,1,ih);
       R('#8A8A9A',ix,iy+ih-2,iw,2);R('#8A8A9A',ix+iw-2,iy,2,ih);for(const [a,b] of [[8,8],[iw-10,8],[iw-10,ih-12]]){R('#B86A3A',ix+a-3,iy+b,6,5);x.fillStyle='#3E9A4E';x.beginPath();x.arc(ix+a,iy+b-1,4,0,7);x.fill();}
       R('#6B4A30',ix+4,iy+ih-14,10,10);for(let yy=iy+ih-13;yy<iy+ih-4;yy+=3)R('#8A5A36',ix+5,yy,8,1);}
     // gekaufte Möbel als kleine Symbole
     const decos=SHOP.filter(s=>s.kind==='deco'&&s.room===id&&c.own[s.id]&&s.id!=='hoiiru');
-    x.font='9px sans-serif';x.textAlign='center';x.textBaseline='middle';decos.forEach((s,i)=>{x.fillText(s.emo,ix+12+(i%4)*13,iy+ih-8-Math.floor(i/4)*11);});
+    x.font='9px sans-serif';x.textAlign='center';x.textBaseline='middle';decos.slice(0,8).forEach((s,i)=>{x.fillText(s.emo,ix+12+(i%4)*13,iy+ih-8-Math.floor(i/4)*11);});
     if(!hOpen(id)){x.fillStyle='rgba(20,16,14,.78)';x.fillRect(ix,iy,iw,ih);x.fillStyle='#F4F1EC';x.font='10px sans-serif';x.fillText('🔒',ix+iw/2,iy+ih/2-6);x.font='bold 6px sans-serif';x.fillText(ROOMM[id].price+' 円',ix+iw/2,iy+ih/2+6);}
     x.fillStyle='rgba(255,253,248,.85)';x.font='bold 6px sans-serif';const lab=ROOMM[id].jp;const tw=x.measureText(lab).width+4;x.fillRect(ix+1,iy+1,tw,8);x.fillStyle='#1F2433';x.textAlign='left';x.fillText(lab,ix+3,iy+5.5);x.textAlign='center';
   }
@@ -1801,18 +1846,19 @@ function drawAcc(ctx,id,pose,ox,oy){
   for(const slot of ['neck','face','head']){const a=ACCM[st.acc[slot]];if(!a)continue;for(const [x,y,w,h,col] of a.px[kind]){ctx.fillStyle=col;ctx.fillRect(ox+x,oy+y,w,h);}}
 }
 function cafeView(){
-  cafeInit();const c=S.cafe,cats=CATS.filter(k=>c.cats[k.id]),locked=CATS.filter(k=>!c.cats[k.id]),fest=festival(),sea=SEASONS[season()];
+  cafeInit();if(S.cafe.layV!==1){for(const r of ROOMS)decoAuto(r.id);S.cafe.layV=1;save();}const c=S.cafe,cats=CATS.filter(k=>c.cats[k.id]),locked=CATS.filter(k=>!c.cats[k.id]),fest=festival(),sea=SEASONS[season()];
   const bar=(lab,v,col)=>`<div><div class="small">${lab}</div><div class="bar" style="height:7px;margin:2px 0 4px"><i style="width:${Math.round(v)}%;background:${col}"></i></div></div>`;
   const items=SHOP.filter(s=>s.kind===cafeTab||(cafeTab==='toy'&&s.kind==='care')).filter(s=>s.kind!=='deco'||s.room===c.room);
   const lit=c.litter>70?'🤢 stinkt!':c.litter>40?'riecht etwas':'sauber',thirstAvg=cats.reduce((a,k)=>a+c.cats[k.id].thirst,0)/Math.max(1,cats.length);
   return `<h1 class="title"><span class="jp">ねこカフェ</span> <span class="muted" style="font-size:16px">Neko-Café</span></h1>
   <div class="row" style="margin-bottom:8px;flex-wrap:wrap"><span class="chip">💴 <b>${S.yen||0}</b> 円</span><span class="chip">${sea[2]} <span class="jp">${sea[0]}</span> · ${sea[1]}</span></div>
   ${fest?`<div class="card" style="padding:10px 14px;margin:0 0 8px;border-left:4px solid var(--shu)"><b>${fest[5]} <span class="jp">${fest[6]}</span></b><div class="muted small">${fest[7]}</div></div>`:''}
-  <div class="rooms">${ROOMS.map(r=>`<button class="${c.room===r.id?'on':''} ${c.rooms[r.id]?'':'lk'}" data-act="croom" data-id="${r.id}"><span class="jp">${r.jp}</span><small>${c.rooms[r.id]?r.de:'🔒 '+r.price+' 円'}</small></button>`).join('')}</div>
+  <div class="rooms">${ROOMS.map(r=>`<button class="${c.room===r.id?'on':''} ${c.rooms[r.id]?'':'lk'}" data-act="croom" data-id="${r.id}"><span class="jp">${r.jp}</span><small>${c.rooms[r.id]?r.de:r.need&&!c.rooms[r.need]?'🔒 Katzenklappe nötig':'🔒 '+r.price+' 円'}</small></button>`).join('')}</div>
   <div class="seg"><button class="${c.view==='house'?'on':''}" data-act="cview" data-v="house">🏠 Haus von oben</button><button class="${c.view!=='house'?'on':''}" data-act="cview" data-v="room">🔍 ${ROOMM[c.room].de}</button></div>
   ${c.view==='house'?`<div class="cafe house" id="house"><canvas id="housec"></canvas></div><p class="muted small" style="text-align:center;margin:6px 0 0">Tippe einen Raum zum Hineinschauen · tippe eine Katze, um zu sehen, wo sie ist</p>`
   :`<div class="cafe" id="cafe"><canvas id="cafec"></canvas><div id="cafebub"></div></div>
-  <p class="muted small" style="text-align:center;margin:6px 0 0">Tippe eine Katze zum Streicheln 🤚${c.room==='nekobeya'&&c.own.hoiiru?' · Tippe aufs Laufrad 🎡':''} · ${(()=>{const n=cats.filter(k=>hLoc(k.id)===c.room).length;return n?n+' von '+cats.length+' Katzen sind hier':'Gerade ist keine Katze hier'})()}</p>${(()=>{const here=cats.filter(k=>hLoc(k.id)===c.room).length;if(here)return '';const by={};cats.forEach(k=>{const r=hLoc(k.id);by[r]=(by[r]||0)+1;});const rs=Object.keys(by);return rs.length?`<div class="row" style="gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px">${rs.map(r=>`<button class="chip" data-act="cgoroom" data-id="${r}">🐾 ${ROOMM[r].jp} (${by[r]})</button>`).join('')}</div>`:'';})()}`}
+  <div class="row" style="justify-content:center;gap:8px;margin-top:6px"><button class="chip" data-act="cedit" style="${CEDIT?'background:var(--shu);color:#fff':''}">${CEDIT?'✅ Fertig':'✋ Möbel verschieben'}</button></div>
+  <p class="muted small" style="text-align:center;margin:6px 0 0">${CEDIT?'Ziehe ein Möbelstück mit dem Finger an seinen neuen Platz.':'⬅️ Wischen = nächster Raum ➡️'} · Tippe eine Katze zum Streicheln 🤚${c.room==='nekobeya'&&c.own.hoiiru?' · Tippe aufs Laufrad 🎡':''} · ${(()=>{const n=cats.filter(k=>hLoc(k.id)===c.room).length;return n?n+' von '+cats.length+' Katzen sind hier':'Gerade ist keine Katze hier'})()}</p>${(()=>{const here=cats.filter(k=>hLoc(k.id)===c.room).length;if(here)return '';const by={};cats.forEach(k=>{const r=hLoc(k.id);by[r]=(by[r]||0)+1;});const rs=Object.keys(by);return rs.length?`<div class="row" style="gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px">${rs.map(r=>`<button class="chip" data-act="cgoroom" data-id="${r}">🐾 ${ROOMM[r].jp} (${by[r]})</button>`).join('')}</div>`:'';})()}`}
   ${c.room==='nekobeya'&&c.view!=='house'?(()=>{const out=cats.filter(k=>hLoc(k.id)!=='nekobeya');return `<div class="card" style="padding:10px 14px;display:flex;gap:12px;align-items:center"><button class="sack" id="sack" data-act="cshake">🛍️</button><div style="flex:1"><b>${out.length?'Einige Katzen sind woanders im Haus':'Alle Katzen sind da 🐱'}</b><div class="small">${out.length?`Schüttel den Futtersack: tippe ihn 5× schnell hintereinander. Dann kommen ${out.map(k=>k.name).join(' & ')} angerannt und durch die Katzenklappe.`:'Tipp: Mit dem Futtersack kannst du sie jederzeit hierher rufen.'}</div><div class="small muted"><span class="jp">ふくろ</span> fukuro = Sack · <span class="jp">おいで</span> oide = Komm her!</div><div class="jp" id="sackn" style="font-weight:700;color:var(--shu)"></div></div></div>`;})():''}
   <div class="card" style="padding:10px 14px"><b>🏠 Haushalt</b>
    <div class="row2" style="margin-top:6px"><button class="ghost" style="margin:0;padding:9px" data-act="cwater">💧 Wasser auffüllen<br><small class="muted">Napf: ${Math.round(thirstAvg)} %</small></button><button class="ghost" style="margin:0;padding:9px" data-act="clitter">🧹 Katzenklo<br><small class="muted">${lit}</small></button></div></div>
@@ -1832,7 +1878,7 @@ function cafeView(){
   items.map(s=>{const owned=s.kind!=='food'&&c.own[s.id],cnt=s.kind==='food'?(c.inv[s.id]||0):0;
    return `<div class="wrow"><span style="font-size:28px">${s.emo}</span><span class="wr"><b><span class="jp">${s.jp}</span> · ${s.de}</b><small>${s.ro}${s.kind==='food'?` · +${s.h} Hunger, +${s.m} Laune · Vorrat: ${cnt}`:s.kind==='toy'?` · +${s.m} Laune beim Spielen`:s.kind==='care'?' · zum Bürsten':' · Katzen werden langsamer traurig'}</small></span>
    ${owned?'<span class="muted small">✓ gekauft</span>':`<button class="chip" style="font-weight:700" data-act="cbuy" data-id="${s.id}">${s.price} 円</button>`}</div>`;}).join('')}
-  ${cafeTab==='deco'?(()=>{const P=(c.place||{})[c.room]||{},oth=SHOP.filter(q=>decoMovable(q)&&q.room!==c.room&&c.own[q.id]);return `<h3 style="margin:14px 0 4px">🪑 Aus anderen Räumen aufstellen</h3><p class="muted small" style="margin:0 0 6px">Deine gekaufte Deko kannst du auch hier aufstellen – sie bekommt hier einen eigenen Platz. Mit 📍 verschiebst du sie.</p>${oth.length?oth.map(q=>`<div class="wrow"><span style="font-size:26px">${q.emo}</span><span class="wr"><b><span class="jp">${q.jp}</span> · ${q.de}</b><small>aus ${ROOMM[q.room].jp}</small></span>${P[q.id]!=null?`<button class="chip" data-act="cdmove" data-id="${q.id}">📍</button><button class="chip" data-act="cdput" data-id="${q.id}">✕</button>`:`<button class="chip" style="font-weight:700" data-act="cdput" data-id="${q.id}">＋ hier</button>`}</div>`).join(''):'<p class="muted small">Noch keine Deko aus anderen Räumen gekauft.</p>'}`;})():''}
+  ${cafeTab==='deco'?(()=>{const P=(c.place||{})[c.room]||{},oth=SHOP.filter(q=>decoMovable(q)&&q.room!==c.room&&c.own[q.id]);return `<h3 style="margin:14px 0 4px">🪑 Aus anderen Räumen aufstellen</h3><p class="muted small" style="margin:0 0 6px">Deine gekaufte Deko kannst du auch hier aufstellen. Verschieben kannst du alles mit „✋ Möbel verschieben“ über dem Raum.</p>${oth.length?oth.map(q=>`<div class="wrow"><span style="font-size:26px">${q.emo}</span><span class="wr"><b><span class="jp">${q.jp}</span> · ${q.de}</b><small>aus ${ROOMM[q.room].jp}</small></span>${P[q.id]!=null?`<button class="chip" data-act="cdput" data-id="${q.id}">✕ entfernen</button>`:`<button class="chip" style="font-weight:700" data-act="cdput" data-id="${q.id}">＋ hier</button>`}</div>`).join(''):'<p class="muted small">Noch keine Deko aus anderen Räumen gekauft.</p>'}`;})():''}
   <p class="muted small">Jede richtige Antwort bringt Yen. Abgeschlossene Sessions machen deine Katzen glücklich. Wenn du länger nicht lernst, werden sie hungrig und durstig – aber keine Sorge, sie warten immer auf dich.</p>`;
 }
 function cafeMinis(){document.querySelectorAll('.catmini[data-cat]').forEach(m=>{const k=CATS.find(q=>q.id===m.dataset.cat);const x=m.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,32,32);x.drawImage(catSprite(k,'sit0'),0,0);drawAcc(x,k.id,'sit0',0,0);});}
@@ -1844,7 +1890,22 @@ function cafeStart(){
   const hearts=[];let last=performance.now(),acc=0,tick=0;const room=S.cafe.room||'main',sea=season();
   if(NB.room!==room){NB.room=room;NB.in={};NB.shakes=0;}const hasWheel=room==='nekobeya'&&S.cafe.own.hoiiru;
   const clip=room==='main'?[11,11,38,32]:room==='niwa'||room==='okujou'?[0,0,CW,CH]:null;
-  cv.onclick=e=>{ensureAudio();const b=cv.getBoundingClientRect(),px=(e.clientX-b.left)/css,py=(e.clientY-b.top)/css;
+  CSW.dx=0;CSW.nb=null;cv.style.touchAction='pan-y';const rooms=ROOMS.filter(r=>S.cafe.rooms[r.id]).map(r=>r.id);let PD=null;
+  const ptr=e=>{const b=cv.getBoundingClientRect();return [(e.clientX-b.left)/css,(e.clientY-b.top)/css];};
+  cv.onpointerdown=e=>{const [px,py]=ptr(e);
+    if(CEDIT){const its=decoIn(room).map(([q,sl])=>[q,sl,decoRect(room,q,sl)]).filter(([q,sl,r])=>px>=r[0]-3&&px<=r[0]+r[2]+3&&py>=r[1]-3&&py<=r[1]+r[3]+3).sort((a,b)=>(b[2][1]+b[2][3])-(a[2][1]+a[2][3]));
+      if(its.length){const [q,sl]=its[0];PD={edit:q,sl,x0:px,y0:py,o:decoPos(room,q,sl).slice()};cv.setPointerCapture(e.pointerId);e.preventDefault();}return;}
+    PD={x0:e.clientX,y0:e.clientY,sw:false};};
+  cv.onpointermove=e=>{if(!PD)return;
+    if(PD.edit){const [px,py]=ptr(e),c=S.cafe,b=decoBox(PD.edit);c.pos=c.pos||{};c.pos[room]=c.pos[room]||{};let dx=Math.round(PD.o[0]+px-PD.x0),dy=Math.round(PD.o[1]+py-PD.y0);
+      dx=Math.max(-b.x0,Math.min(CW-b.x1,dx));dy=Math.max(-b.y0,Math.min(CH-b.y1,dy));c.pos[room][PD.edit.id]=[dx,dy];return;}
+    const mx=e.clientX-PD.x0,my=e.clientY-PD.y0;if(!PD.sw&&Math.abs(mx)>12&&Math.abs(mx)>Math.abs(my)*1.3){PD.sw=true;try{cv.setPointerCapture(e.pointerId);}catch(_){}}
+    if(PD.sw){const i=rooms.indexOf(room),nb=mx<0?rooms[i+1]:rooms[i-1];CSW.nb=nb||null;CSW.dx=-mx/css*(nb?1:.25);}};
+  cv.onpointerup=cv.onpointercancel=e=>{if(!PD)return;const d=PD;PD=null;if(d.edit){save();sfx('ok');return;}if(!d.sw)return;CSW.block=performance.now()+400;
+    const go=CSW.nb&&Math.abs(CSW.dx)>CW*.22,target=go?Math.sign(CSW.dx)*CW:0,from=CSW.dx,t0=performance.now();
+    const anim=()=>{const k=Math.min(1,(performance.now()-t0)/220);CSW.dx=from+(target-from)*(1-Math.pow(1-k,3));if(k<1)return requestAnimationFrame(anim);
+      if(go){S.cafe.room=CSW.nb;save();CSW.dx=0;CSW.nb=null;render();}else{CSW.dx=0;CSW.nb=null;}};anim();};
+  cv.onclick=e=>{ensureAudio();if(CEDIT||performance.now()<(CSW.block||0))return;const b=cv.getBoundingClientRect(),px=(e.clientX-b.left)/css,py=(e.clientY-b.top)/css;
     if(hasWheel&&Math.hypot(px-WX,py-WY)<WR+4){const busy=CATS.some(k=>S.cafe.cats[k.id]&&cafeRT(k.id).state==='wheel'),cand=CATS.filter(k=>S.cafe.cats[k.id]&&nbVisible(k.id)&&!['wheel','sleep'].includes(cafeRT(k.id).state));
       if(busy){toast('🎡 Das Laufrad ist besetzt!');return;}if(!cand.length){toast('Gerade ist keine Katze hier – ruf sie mit dem Futtersack 🛍️');return;}
       const k=rand(cand),r=cafeRT(k.id);r.state='walk';r.goWheel=true;r.tx=WX;r.dir=r.tx>r.x?1:-1;r.y=WY+WR-1;speak('はしって');toast('🎡 はしって！ (hashitte) = Lauf!');return;}
@@ -1860,7 +1921,7 @@ function cafeStart(){
     if(view!=='cafe'||!document.body.contains(cv))return;
     const dt=Math.min(.1,(now-last)/1000);last=now;acc+=dt;if(acc>.16){acc=0;tick++;}
     const hr=new Date().getHours(),night=hr>=22||hr<7;
-    ctx.setTransform(s,0,0,s,0,0);ctx.drawImage(cafeBg(),0,0);
+    ctx.setTransform(s,0,0,s,-CSW.dx*s,0);ctx.drawImage(cafeBg(),0,0);
     if(room==='nekobeya'){if(NB.flap>0){NB.flap-=dt;ctx.fillStyle='#4A3424';ctx.fillRect(8,104,14,5);ctx.fillStyle='#7FB0D8';ctx.fillRect(8,109,14,16);}else{ctx.fillStyle='rgba(127,176,216,.35)';ctx.fillRect(8,109,14,16);ctx.fillStyle='#4A3424';ctx.fillRect(8,109,14,1);}}
     let spinning=false;
     // Jahreszeit-Partikel
@@ -1869,11 +1930,11 @@ function cafeStart(){
       PARTS=PARTS.filter(p=>p.life>0&&p.y<clip[1]+clip[3]+2);}
     const list=CATS.filter(k=>S.cafe.cats[k.id]&&nbVisible(k.id)).map(k=>[k,cafeRT(k.id),S.cafe.cats[k.id]]);
     for(const [k,r] of list){if(!seenIn.has(k.id)){seenIn.add(k.id);const o=hOV(k.id);
-        if(room==='nekobeya'){r.x=14;r.y=128;NB.flap=.7;}else{r.x=o.dir>0?-10:CW+10;r.y=104+Math.random()*34;}
-        r.state='walk';r.goWheel=false;r.tx=30+Math.random()*80;r.dir=r.tx>r.x?1:-1;cafeSay(k.id,rand([['ただいま！','Bin da!'],['にゃー','Miau'],['きたよ','Hier bin ich']])[0],'',3);}
+        if(room==='nekobeya'){r.x=14;r.y=128;NB.flap=.7;}else{r.x=o.dir>0?-10:CW+10;r.y=104+Math.random()*(CH-116);}
+        r.state='walk';r.goWheel=false;r.tx=30+Math.random()*(CW-64);r.dir=r.tx>r.x?1:-1;cafeSay(k.id,rand([['ただいま！','Bin da!'],['にゃー','Miau'],['きたよ','Hier bin ich']])[0],'',3);}
       const o=OVR[k.id];if(o&&o.leaving>0&&r.state!=='leave'){r.state='leave';r.dir=o.leaveDir||1;}
-      else if(r.state==='leave'&&!(o&&(o.leaving>0||o.pending||(o.path&&o.path.some(p=>p.enter))))){r.state='walk';r.x=Math.max(-10,Math.min(CW+10,r.x));r.tx=30+Math.random()*80;r.dir=r.tx>r.x?1:-1;}
-      if(r.state!=='leave'&&(!(r.x>-14&&r.x<CW+14)||!(r.y>80&&r.y<CH+2))){r.x=r.x>CW/2?CW+10:-10;r.y=104+Math.random()*34;r.state='walk';r.tx=30+Math.random()*80;r.dir=r.tx>r.x?1:-1;}}
+      else if(r.state==='leave'&&!(o&&(o.leaving>0||o.pending||(o.path&&o.path.some(p=>p.enter))))){r.state='walk';r.x=Math.max(-10,Math.min(CW+10,r.x));r.tx=30+Math.random()*(CW-64);r.dir=r.tx>r.x?1:-1;}
+      if(r.state!=='leave'&&(!(r.x>-14&&r.x<CW+14)||!(r.y>80&&r.y<CH+2))){r.x=r.x>CW/2?CW+10:-10;r.y=104+Math.random()*(CH-116);r.state='walk';r.tx=30+Math.random()*(CW-64);r.dir=r.tx>r.x?1:-1;}}
     for(const id of [...seenIn])if(!list.some(([k])=>k.id===id))seenIn.delete(id);
     spinning=list.some(([k,r])=>r.state==='wheel');if(hasWheel){NB.wa+=dt*(spinning?7:.15);drawWheel(ctx,now,spinning);}
     for(const [k,r,st] of list){r.t-=dt;
@@ -1885,7 +1946,7 @@ function cafeStart(){
       else if(r.t<=0){const tired=night||st.hunger<20||st.mood<20,rnd=Math.random();
         if(rnd<(tired?.5:.2)){r.state='sleep';r.t=8+Math.random()*10;const spots=decoSleep(room),sp=spots.length&&Math.random()<.65?rand(spots):null;if(sp){r.x=sp[0]+(Math.random()-.5)*6;r.y=sp[1];}}
         else if(hasWheel&&rnd<.36&&!list.some(([q,rr])=>rr.state==='wheel'||rr.goWheel)){r.state='walk';r.goWheel=true;r.tx=WX;r.dir=r.tx>r.x?1:-1;r.y=WY+WR-1;}
-        else if(rnd<.65){r.state='walk';r.tx=16+Math.random()*112;r.dir=r.tx>r.x?1:-1;r.y=Math.max(98,Math.min(142,r.y+(Math.random()-.5)*14));}
+        else if(rnd<.65){r.state='walk';r.tx=16+Math.random()*(CW-32);r.dir=r.tx>r.x?1:-1;r.y=Math.max(98,Math.min(CH-8,r.y+(Math.random()-.5)*14));}
         else{r.state='sit';r.t=2+Math.random()*4;if(Math.random()<.35){const l=st.hunger<30?['おなかすいた…','Ich hab Hunger…']:st.thirst<30?['のどがかわいた…','Ich hab Durst…']:st.groom<30?['けがぼさぼさ…','Mein Fell ist zerzaust…']:S.cafe.litter>70?['トイレがくさい！','Das Klo stinkt!']:st.mood<30?['さびしい…','Ich bin einsam…']:rand(k.lines);cafeSay(k.id,l[0],l[1],6);}}}
       if(r.bubT>0)r.bubT-=dt;}
     list.sort((a,b)=>a[1].y-b[1].y);
@@ -1902,7 +1963,12 @@ function cafeStart(){
     }
     for(const h of hearts){h.y+=h.vy*dt;h.life-=dt;ctx.globalAlpha=Math.max(0,h.life);ctx.fillStyle='#E8506A';const X=Math.round(h.x),Y=Math.round(h.y);ctx.fillRect(X-2,Y,2,2);ctx.fillRect(X+1,Y,2,2);ctx.fillRect(X-2,Y+1,5,2);ctx.fillRect(X-1,Y+3,3,1);ctx.fillRect(X,Y+4,1,1);ctx.globalAlpha=1;}
     for(let i=hearts.length-1;i>=0;i--)if(hearts[i].life<=0)hearts.splice(i,1);
-    const bub=$('#cafebub');if(bub){let html=list.filter(([k,r])=>r.bubT>0&&r.bub).map(([k,r])=>`<div class="cbub" style="left:${Math.max(60,Math.min(CW*css-60,r.x*css))}px;top:${(r.y-34)*css}px"><b class="jp">${r.bub[0]}</b><small>${r.bub[1]}</small></div>`).join('');
+    if(CEDIT){ctx.setLineDash([2,2]);ctx.lineWidth=1;ctx.strokeStyle='#E0503A';for(const [q,sl] of decoIn(room)){const r=decoRect(room,q,sl);ctx.strokeRect(r[0]+.5,r[1]+.5,r[2]-1,r[3]-1);}ctx.setLineDash([]);}
+    if(CSW.dx){const side=CSW.dx>0?1:-1;ctx.setTransform(s,0,0,s,(side*CW-CSW.dx)*s,0);if(CSW.nb){ctx.drawImage(cafeBg(CSW.nb),0,0);for(const k of CATS.filter(k=>S.cafe.cats[k.id]&&hLoc(k.id)===CSW.nb)){const r=cafeRT(k.id);ctx.save();ctx.translate(Math.round(r.x),Math.round(r.y)-31);ctx.drawImage(catSprite(k,'sit0'),-16,0);ctx.restore();}
+        ctx.fillStyle='rgba(255,253,248,.9)';ctx.font='bold 9px sans-serif';ctx.textAlign='center';const lab=ROOMM[CSW.nb].jp+' · '+ROOMM[CSW.nb].de,w=ctx.measureText(lab).width+10;ctx.fillRect(CW/2-w/2,4,w,13);ctx.fillStyle='#1F2433';ctx.fillText(lab,CW/2,13.5);}
+      else{ctx.fillStyle='#1C1A18';ctx.fillRect(0,0,CW,CH);}
+      ctx.fillStyle='#3A2A1E';ctx.fillRect(side>0?-3:CW,0,3,CH);ctx.setTransform(s,0,0,s,0,0);}
+    const bub=$('#cafebub');if(bub){bub.style.transform=CSW.dx?`translateX(${-CSW.dx*css}px)`:'';let html=list.filter(([k,r])=>r.bubT>0&&r.bub).map(([k,r])=>`<div class="cbub" style="left:${Math.max(60,Math.min(CW*css-60,r.x*css))}px;top:${(r.y-34)*css}px"><b class="jp">${r.bub[0]}</b><small>${r.bub[1]}</small></div>`).join('');
       bub.innerHTML=html;}
     CAFE_LOOP=requestAnimationFrame(loop);
   };
@@ -3985,14 +4051,16 @@ const ACT={
   ctab:b=>{cafeTab=b.dataset.v;render();},
   cshake:()=>nbShake(),
   cview:b=>{S.cafe.view=b.dataset.v;if(b.dataset.v!=='house'){const cats=CATS.filter(k=>S.cafe.cats[k.id]);const cur=S.cafe.room||'main';if(cats.length&&!cats.some(k=>hLoc(k.id)===cur)){const by={};cats.forEach(k=>{const r=hLoc(k.id);by[r]=(by[r]||0)+1;});const best=Object.keys(by).sort((x,y)=>by[y]-by[x])[0];S.cafe.room=best;toast(`🐾 Deine Katzen sind gerade in ${ROOMM[best].jp} (${ROOMM[best].de})`);}}save();render();},
-  cdput:b=>{const c=S.cafe,id=b.dataset.id;c.place=c.place||{};const P=c.place[c.room]=c.place[c.room]||{};if(P[id]!=null)delete P[id];else{const used=new Set(Object.entries(P).filter(([k])=>decoBox(SHOPM[k]).wall===decoBox(SHOPM[id]).wall).map(([,v])=>v));let sl=0;while(used.has(sl)&&sl<9)sl++;P[id]=sl;sfx('ok');}save();render();},
+  cdput:b=>{const c=S.cafe,id=b.dataset.id;c.place=c.place||{};const P=c.place[c.room]=c.place[c.room]||{};if(c.pos&&c.pos[c.room])delete c.pos[c.room][id];if(P[id]!=null)delete P[id];else{const used=new Set(Object.entries(P).filter(([k])=>decoBox(SHOPM[k]).wall===decoBox(SHOPM[id]).wall).map(([,v])=>v));let sl=0;while(used.has(sl)&&sl<9)sl++;P[id]=sl;sfx('ok');decoAuto(c.room,id);}save();render();},
+  cedit:()=>{CEDIT=!CEDIT;if(CEDIT)S.cafe.view='room';render();if(CEDIT)toast('✋ Ziehe Möbel mit dem Finger an einen neuen Platz');},
   cdmove:b=>{const c=S.cafe,id=b.dataset.id,P=c.place[c.room];P[id]=(P[id]+1)%(decoBox(SHOPM[id]).wall?DSLOT.wall.length:DSLOT.floor.length);save();render();},
   cgoroom:b=>{S.cafe.room=b.dataset.id;S.cafe.view='room';save();render();},
   croom:b=>{const r=ROOMM[b.dataset.id],c=S.cafe;if(c.rooms[r.id]){c.room=r.id;c.view='room';save();render();return;}
+    if(r.need&&!c.rooms[r.need])return modal(`<h3>🔒 <span class="jp">${r.jp}</span> · ${r.de}</h3><p>Deine Katzen kommen nur durch die <b>Katzenklappe</b> in den Garten. Schalte zuerst <b class="jp">${ROOMM[r.need].jp}</b> (${ROOMM[r.need].de}) frei.</p><button class="primary" data-act="close">OK</button>`);
     modal(`<h3>🔒 <span class="jp">${r.jp}</span> · ${r.de}</h3><p class="muted">${r.ro} – ein neuer Raum für deine Katzen mit eigenen Möbeln.</p><p><b>${r.price} 円</b> · du hast ${S.yen||0} 円</p>
     <div class="row2"><button class="ghost" data-act="close">Abbrechen</button><button class="primary" style="margin-top:8px" data-act="cbuyroom" data-id="${r.id}">Kaufen</button></div>`);},
   cbuyroom:b=>{const r=ROOMM[b.dataset.id];if((S.yen||0)<r.price){toast(`Noch ${r.price-(S.yen||0)} 円 – weiterlernen! 📚`);return;}S.yen-=r.price;S.cafe.rooms[r.id]=true;S.cafe.room=r.id;save();closeModal();speak(r.jp);toast(`🎉 ${r.jp} (${r.ro}) = ${r.de} freigeschaltet!`);cafeTab='deco';render();},
-  cbuy:b=>{const s=SHOPM[b.dataset.id];if((S.yen||0)<s.price){toast(`Noch ${s.price-(S.yen||0)} 円 – weiterlernen! 📚`);return;}S.yen-=s.price;if(s.kind==='food')S.cafe.inv[s.id]=(S.cafe.inv[s.id]||0)+1;else S.cafe.own[s.id]=true;save();speak(s.jp);toast(`${s.emo} ${s.jp} (${s.ro}) = ${s.de} gekauft`);render();},
+  cbuy:b=>{const s=SHOPM[b.dataset.id];if((S.yen||0)<s.price){toast(`Noch ${s.price-(S.yen||0)} 円 – weiterlernen! 📚`);return;}S.yen-=s.price;if(s.kind==='food')S.cafe.inv[s.id]=(S.cafe.inv[s.id]||0)+1;else S.cafe.own[s.id]=true;if(s.kind==='deco'&&s.d.length)decoAuto(s.room,s.id);save();speak(s.jp);toast(`${s.emo} ${s.jp} (${s.ro}) = ${s.de} gekauft`);render();},
   cfeed:b=>{cafeFeed(b.dataset.id);if(!SHOP.some(s=>s.kind==='food'&&(S.cafe.inv[s.id]||0)>0))render();},
   cdoplay:b=>{const id=b.dataset.id,t=SHOPM[b.dataset.t],st=S.cafe.cats[id];st.mood=Math.min(100,st.mood+t.m);st.aff=(st.aff||0)+3;st.play=Date.now();save();closeModal();catAnim(id,'jump');cafeSay(id,'たのしい！','Macht Spaß!',6);speak(t.jp);cafeWish(id,t.id);render();},
   cbrush:b=>{const id=b.dataset.id,st=S.cafe.cats[id];if(!S.cafe.own.burashi){toast('Kauf erst eine ブラシ (Bürste) im Laden 🪮');cafeTab='toy';render();return;}st.groom=100;st.mood=Math.min(100,st.mood+5);st.aff=(st.aff||0)+2;save();const r=cafeRT(id);r.state='happy';r.t=4;cafeSay(id,'きもちいい～','Das fühlt sich gut an~',6);speak('ブラシ');cafeWishAct(id,'brush');render();},
