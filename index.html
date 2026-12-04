@@ -267,7 +267,7 @@ input[type=range]{width:100%;accent-color:var(--shu)}
 .advmore{position:absolute;right:10px;bottom:4px;font-size:11px;animation:afloat 1s infinite}
 .advpad{flex:1;width:100%;max-width:520px;display:flex;align-items:center;justify-content:space-between;padding:10px 14px}
 .dpad2{display:grid;grid-template-areas:". u ." "l . r" ". d .";grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);gap:4px}
-.dpad2 button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:14px;color:#fff;font-size:22px;touch-action:none}.dpad2 button:active{background:rgba(255,255,255,.3)}
+.dpad2 button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:14px;color:#fff;font-size:22px;touch-action:none}.dpad2{touch-action:none;user-select:none;-webkit-user-select:none}.dpad2 button{pointer-events:none}.dpad2 button.on{background:rgba(255,255,255,.34);transform:scale(.96)}
 .abtns{display:flex;flex-direction:column;align-items:center;gap:6px}.abtns small{color:#B8C8B8;font-size:11px;text-align:center;max-width:110px}
 .pbg .bgl{position:absolute;inset:0;background-size:100% 100%;image-rendering:pixelated;z-index:0}
 .pbg .btfoe,.pbg .btme{position:static}.pbg .btplat{display:none}
@@ -898,7 +898,7 @@ function profileHTML(){
    <button class="ghost" data-act="import">📥 Fortschritt wiederherstellen</button>
    <button class="ghost" data-act="treset">↩️ Heutigen Fortschritt zurücksetzen</button>
    <button class="ghost danger" data-act="reset">🔄 Gesamten Fortschritt zurücksetzen</button></div>
-  <p class="muted small" style="text-align:center">Nihongo Dojo · Version 7.4${hasVoice()?'':' · ⚠︎ Keine japanische Stimme gefunden'}</p>`;
+  <p class="muted small" style="text-align:center">Nihongo Dojo · Version 7.5${hasVoice()?'':' · ⚠︎ Keine japanische Stimme gefunden'}</p>`;
 }
 
 // ---------- Modals ----------
@@ -2496,8 +2496,15 @@ function advRender(){
   <div class="abtns"><div style="display:flex;gap:10px;align-items:flex-end"><button class="abtn bbtn" id="advbbtn" data-act="advb">B</button><button class="abtn" data-act="adva" style="margin-bottom:22px">A</button></div><small class="muted" style="max-width:190px">A = sprechen · B = zurück<br>B halten + laufen = rennen</small></div></div></div>`;
   advName();const c=$('#advc');const W=Math.min(innerWidth-16,520),H=Math.round(W*0.9);c.style.width=W+'px';c.style.height=H+'px';const dpr=window.devicePixelRatio||1;c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);
   AV.hold=null;AV.queued=null;AV.bg=null;
-  document.querySelectorAll('[data-dir]').forEach(b=>{const go=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}AV.hold=b.dataset.dir;AV.holdT=performance.now();AV.turned=false;if(AV.moving)AV.queued=b.dataset.dir;else if(S.adv.dir!==b.dataset.dir&&!AV.dlg&&!AV.battle){S.adv.dir=b.dataset.dir;AV.turned=true;}else advStep(AV.hold);};
-    b.onpointerdown=go;b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>{AV.hold=null;};});
+  {const pad=document.querySelector('.dpad2');if(pad){
+    const dirAt=e=>{const r=pad.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);if(Math.hypot(dx,dy)<r.width*0.1)return null;return Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u');};
+    const mark=d=>pad.querySelectorAll('[data-dir]').forEach(b=>b.classList.toggle('on',b.dataset.dir===d));
+    const start=d=>{AV.hold=d;AV.holdT=performance.now();AV.turned=false;mark(d);if(AV.moving)AV.queued=d;else if(S.adv.dir!==d&&!AV.dlg&&!AV.battle){S.adv.dir=d;AV.turned=true;}else advStep(d);};
+    pad.onpointerdown=e=>{e.preventDefault();try{pad.setPointerCapture(e.pointerId);}catch(_){}AV.padId=e.pointerId;const d=dirAt(e);if(d)start(d);};
+    pad.onpointermove=e=>{if(AV.padId!==e.pointerId)return;const d=dirAt(e);if(d===AV.hold)return;
+      if(!d){AV.hold=null;mark(null);return;}
+      if(AV.hold){AV.hold=d;AV.holdT=performance.now()-1000;AV.turned=false;mark(d);if(AV.moving)AV.queued=d;else if(!AV.dlg&&!AV.battle)advStep(d);}else start(d);};
+    pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(AV.padId!==e.pointerId)return;AV.padId=null;AV.hold=null;mark(null);};}}
   const bb=$('#advbbtn');if(bb){bb.onpointerdown=()=>{AV.run=true;};bb.onpointerup=bb.onpointercancel=bb.onpointerleave=()=>{AV.run=false;};}
   cancelAnimationFrame(AV.raf);AV.raf=requestAnimationFrame(advLoop);
   if(AV.dlg)advShowDlg();
