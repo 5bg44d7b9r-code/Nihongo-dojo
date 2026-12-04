@@ -898,7 +898,7 @@ function profileHTML(){
    <button class="ghost" data-act="import">📥 Fortschritt wiederherstellen</button>
    <button class="ghost" data-act="treset">↩️ Heutigen Fortschritt zurücksetzen</button>
    <button class="ghost danger" data-act="reset">🔄 Gesamten Fortschritt zurücksetzen</button></div>
-  <p class="muted small" style="text-align:center">Nihongo Dojo · Version 7.0${hasVoice()?'':' · ⚠︎ Keine japanische Stimme gefunden'}</p>`;
+  <p class="muted small" style="text-align:center">Nihongo Dojo · Version 7.1${hasVoice()?'':' · ⚠︎ Keine japanische Stimme gefunden'}</p>`;
 }
 
 // ---------- Modals ----------
@@ -3514,6 +3514,7 @@ const LEX=[
 <tr><td>${J('でも')}</td><td>aber</td><td>am Satzanfang</td></tr></table>
 <p><b>Höflich ansprechen:</b> Name ＋ ${J('さん')} (nie für dich selbst!).</p>`}
 ];
+LEX.push(...LEX.splice(0,2)); // Kapitel 11 und 12 ans Ende
 const LEXMAP={'〜ないでください':'mehr','〜なければなりません':'mehr','〜まえに':'mehr','〜たあとで':'mehr','〜てから':'mehr','〜とき':'mehr','〜ながら':'mehr','〜たり〜たりします':'mehr','〜がほしいです':'mehr','〜くて / 〜で':'mehr','〜くなる / 〜になる':'mehr','〜に いきます (Zweck)':'mehr','〜でしょう':'mehr','〜ましょうか':'mehr','もう / まだ':'mehr','〜のが すきです':'mehr','〜つ (Dinge)':'zaehl','〜にん (Personen)':'zaehl','〜まい (flache Dinge)':'zaehl','〜ほん (lange Dinge)':'zaehl','〜ひき (kleine Tiere)':'zaehl','〜さい (Alter)':'zaehl','〜ふん (Minuten)':'zaehl','〜かい (Stockwerk)':'zaehl','A は B です':'desu','じゃありません':'desu','〜か (Frage)':'frage','これ・それ・あれ':'kosoado','が + あります / います':'aru','Ort に Ding が あります':'aru','Fragewörter':'frage',
  '〜ます (Gegenwart)':'verben','〜ません (nicht)':'verben','〜ました (Vergangenheit)':'verben','〜ませんでした':'verben','〜ましょう':'verben','〜ませんか':'verben','〜たいです':'verben',
  '〜てください':'teform','〜ています':'teform','〜てもいいですか':'teform','〜てはいけません':'teform','い-Adjektive':'adj','〜くないです':'adj','〜かったです':'adj','な-Adjektive':'adj','〜が すきです':'adj',
