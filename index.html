@@ -258,6 +258,7 @@ input[type=range]{width:100%;accent-color:var(--shu)}
 .sack.shake{animation:sack .3s}@keyframes sack{20%{transform:rotate(-14deg) translateY(-4px)}50%{transform:rotate(12deg)}80%{transform:rotate(-6deg)}}
 .sent{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;font-size:26px;line-height:1.4}.sent .gap{color:var(--shu);font-weight:700}
 .tile.tok{width:auto;min-width:48px;padding:0 10px;font-size:20px}
+.kread i{display:block;font-size:13px;color:var(--muted);font-style:normal}
 .kread{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.kread div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}.kread small{display:block;color:var(--muted);font-size:11px}.kread b{font-size:18px}
 .advv{position:fixed;inset:0;z-index:10;background:#1E2A1E;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 8px calc(env(safe-area-inset-bottom) + 10px);color:#fff;-webkit-user-select:none;user-select:none}
 .advtop{display:flex;align-items:center;gap:8px;width:100%;max-width:520px;margin-bottom:6px}.advtop .icon{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
@@ -655,6 +656,10 @@ function mnem(it){
   return p?`${base} (${ROMA[base]}) + Kreis ゜ → ${it.romaji}. Der Kreis (Maru) macht aus h ein p.`
           :`${base} (${ROMA[base]}) + zwei Striche ゛ → ${it.romaji}. Die Striche (Dakuten) machen den Laut weich: k→g, s→z, t→d, h→b.`;
 }
+function kRo(x){const h=String(x||'').replace(/[\u30A1-\u30F6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[()（）.・]/g,'');try{return toRomaji(h);}catch(e){return '';}}
+function kjRead(it){const on=String(it.on||'').split(/[、,\/・ ]+/).filter(Boolean),kun=String(it.kun||'').split(/[、,\/・ ]+/).filter(Boolean);
+  const f=a=>a.map(x=>`<span class="jp">${x}</span> <i>${kRo(x)}</i>`).join(', ');
+  return `<div class="kjread small" style="margin-top:6px;text-align:left;line-height:1.6">🔤 <b class="jp">${it.char}</b> = ${it.de}${on.length?`<br>音 On-Lesung: ${f(on)}`:''}${kun.length?`<br>訓 Kun-Lesung: ${f(kun)}`:''}<br>📝 <span class="jp">${it.exKanji}</span> = <span class="jp">${it.exKana}</span> <i>${kRo(it.exKana)}</i> – ${it.exDe}</div>`;}
 function toRomaji(str){if(str==='は')return 'wa';if(str==='へ')return 'e';if(str==='を')return 'o';
   let out='',dbl=false;const a=[...str];for(let i=0;i<a.length;i++){const c=a[i],h=c.replace(/[ァ-ヶ]/g,x=>String.fromCharCode(x.charCodeAt(0)-0x60));
     if(h==='っ'){dbl=true;continue;}if(c==='ー'){out+=out.slice(-1);continue;}
@@ -1067,7 +1072,7 @@ function learnHTML(ex){
 }
 const sentHTML=(it,blank)=>`<div class="sent jp">${it.toks.map((t,i)=>i===blank?'<span class="gap">＿＿</span>':`<span>${t}</span>`).join('')}</div>${S.settings.romaji?`<div class="roma small">${it.toks.map((t,i)=>i===blank?'___':toRomaji(t)).join(' ')}</div>`:''}`;
 const kanjiCard=it=>`${it.emo?`<div class="emo" style="font-size:48px">${it.emo}</div>`:''}<div class="big-char jp">${it.char}</div><div class="de-big">${it.de}</div>
-  <div class="kread"><div><small>On (chinesisch)</small><b class="jp">${it.on||'–'}</b></div><div><small>Kun (japanisch)</small><b class="jp">${it.kun||'–'}</b></div></div>
+  <div class="kread"><div><small>On (chinesisch)</small><b class="jp">${it.on||'–'}</b>${it.on?`<i class="small">${String(it.on).split(/[、,\/・ ]+/).map(kRo).join(', ')}</i>`:''}</div><div><small>Kun (japanisch)</small><b class="jp">${it.kun||'–'}</b>${it.kun?`<i class="small">${String(it.kun).split(/[、,\/・ ]+/).map(kRo).join(', ')}</i>`:''}</div></div>
   <div class="mn"><b>Beispiel</b><p><span class="jp" style="font-size:22px">${it.exKanji}</span> · <span class="jp">${it.exKana}</span> (${toRomaji(it.exKana)}) = ${it.exDe}</p></div>`;
 const gramCard=it=>`<div class="mn"><b>${it.pt}</b><p>${it.expl}</p></div>${sentHTML(it,-1)}<div class="de-big" style="font-size:20px;margin-top:6px">${it.de}</div>`;
 function quizHTML(ex){
@@ -1101,8 +1106,8 @@ function quizHTML(ex){
   }
   let fb='';
   if(r){
-    if(r.ok)fb=`<div class="fb ok pop">✓ Richtig! +${r.gain} XP</div>`;
-    else{const right=it.type==='kana'?`<span class="jp">${it.char}</span> = ${it.romaji}`:it.type==='kanji'?`<span class="jp">${it.char}</span> = ${it.de} · <span class="jp">${it.exKanji}</span> (<span class="jp">${it.exKana}</span>) = ${it.exDe}`:it.type==='gram'?`<span class="jp">${it.toks.join(' ')}</span><br>${it.de}<div class="small muted" style="margin-top:4px"><b>${it.pt}:</b> ${it.expl}</div>${lexBtn(it)}`:`<span class="jp">${it.kana}</span>${it.kanji?` (<span class="jp">${it.kanji}</span>)`:''} = ${it.de}`;
+    if(r.ok)fb=`<div class="fb ok pop">✓ Richtig! +${r.gain} XP${it.type==='kanji'?kjRead(it):it.type==='vocab'?`<div class="small" style="margin-top:4px"><span class="jp">${it.kana}</span>${it.kanji?` (<span class="jp">${it.kanji}</span>)`:''} <i>${it.romaji}</i> = ${it.de}</div>`:''}${it.type==='kanji'||it.type==='vocab'?'<button class="primary" data-act="next" style="margin-top:8px">Weiter</button>':''}</div>`;
+    else{const right=it.type==='kana'?`<span class="jp">${it.char}</span> = ${it.romaji}`:it.type==='kanji'?kjRead(it):it.type==='gram'?`<span class="jp">${it.toks.join(' ')}</span><br>${it.de}<div class="small muted" style="margin-top:4px"><b>${it.pt}:</b> ${it.expl}</div>${lexBtn(it)}`:`<span class="jp">${it.kana}</span>${it.kanji?` (<span class="jp">${it.kanji}</span>)`:''} <i>${it.romaji}</i> = ${it.de}`;
       fb=`<div class="fb bad shake"><div><b>Nicht ganz.</b> Richtig: ${right}</div>${ex.t==='trace'||ex.t==='write'?`<button class="ghost" data-act="override">✋ War doch richtig – zählen lassen</button>`:''}${it.type==='kana'?`${mnHTML(it)}`:it.note?`<p class="small">${it.note}</p>`:''}<button class="primary" data-act="next">Weiter</button></div>`;}
   }
   return `<div class="q">${q}</div><div class="prompt">${pr}</div>${it.type==='gram'&&!r?`<button class="chip lexhint" data-act="lex" data-id="${lexFor(it)}">💡 Regel</button>`:''}${body}${fb}`;
@@ -2242,7 +2247,7 @@ function answer(ok,extra){
   if(levelInfo().level>before){setTimeout(()=>{sfx('lvl');toast('🎉 Level '+levelInfo().level+' – '+levelInfo().title+'!');},300);}
   renderSession();
   if(audioOK()&&ex.t!=='a2k'&&ex.t!=='a2de'&&S.settings.autoplay)speak(sayText(ITEMS[id]));
-  if(ok)setTimeout(()=>{if(SESS&&SESS.ex===ex)nextEx();},(ex.t==='trace'||ex.t==='write')?1500:900);
+  if(ok&&!['kanji','vocab'].includes(ITEMS[id].type))setTimeout(()=>{if(SESS&&SESS.ex===ex)nextEx();},(ex.t==='trace'||ex.t==='write')?1500:900);
 }
 function finishSession(complete){
   flushTime();const before=levelInfo().level;
@@ -2427,7 +2432,7 @@ function advQ(t){const D=advDiff(),A=S.adv,R=Math.random();
   const it=advPickItem(t);let show,hint,opts,lab,cls='',ans,audio=null;const r=Math.random();
   if(it.type==='kana'){if(r<.5){hint='Wie liest man das?';show=`<span class="jp">${it.char}</span>`;opts=kanaOpts(it).map(i=>ITEMS[i]);lab=x=>x.romaji;}
     else{hint='Welches Zeichen?';show=`„${it.romaji}“`;opts=kanaOpts(it).map(i=>ITEMS[i]);lab=x=>x.char;cls='jp';}ans=`${it.char} = ${it.romaji}`;}
-  else if(it.type==='vocab'){opts=vocabOpts(it,false).map(i=>ITEMS[i]);ans=`${it.kana}${it.kanji?' ('+it.kanji+')':''} = ${it.de}`;
+  else if(it.type==='vocab'){opts=vocabOpts(it,false).map(i=>ITEMS[i]);ans=`${it.kana}${it.kanji?' ('+it.kanji+')':''} = ${it.romaji} = ${it.de}`;
     if(r<.22){hint='🔊 Was hörst du?';audio=it.kana;setTimeout(()=>{try{speak(it.kana);}catch(e){}},350);show=`<button class="chip" data-act="advhear">🔊 nochmal</button>`;lab=x=>x.de;cls='de';}
     else if(r<.42&&it.kanji&&D>=2){hint='Wie liest man das? (ohne Hilfe)';show=`<span class="jp">${it.kanji}</span>`;const pool=qAll('vocab').filter(x=>x.kanji&&x.id!==it.id&&x.kana!==it.kana);const same=pool.filter(x=>[...x.kanji].some(ch=>it.kanji.includes(ch)));opts=shuffle([it,...shuffle(same).slice(0,2),...shuffle(pool)].filter((x,i,a)=>a.findIndex(y=>y.kana===x.kana)===i).slice(0,4));if(!opts.includes(it))opts[0]=it;opts=shuffle(opts);lab=x=>x.kana;cls='jp';}
     else if(r<.66){hint='Was bedeutet das?';show=`<span class="jp">${D>=3&&it.kanji?it.kanji:it.kana}</span>`;lab=x=>x.de;cls='de';}
@@ -2435,7 +2440,7 @@ function advQ(t){const D=advDiff(),A=S.adv,R=Math.random();
   else if(it.type==='kanji'){if(r<.35){hint='Was bedeutet das Kanji?';show=`<span class="jp">${it.char}</span>`;opts=kanjiOpts(it,'kj2de').map(i=>ITEMS[i]);lab=x=>x.de;cls='de';}
     else if(r<.7){hint='Wie liest man das?';show=`<span class="jp">${it.exKanji}</span>`;opts=kanjiOpts(it,'kjread').map(i=>ITEMS[i]);lab=x=>x.exKana;cls='jp';}
     else{hint='Welches Kanji?';show=`<span style="font-size:20px">${it.de}</span>`;opts=kanjiOpts(it,'de2kj').map(i=>ITEMS[i]);lab=x=>x.char;cls='jp';}
-    ans=`${it.char} = ${it.de} · ${it.exKanji} (${it.exKana})`;}
+    ans=`${it.char} = ${it.de} · ${[it.on,it.kun].filter(Boolean).join(' / ')} · ${it.exKanji} = ${it.exKana} (${kRo(it.exKana)})`;}
   else{if(r<.35){hint='Was bedeutet der Satz?';show=`<span class="jp" style="font-size:18px">${it.toks.join('')}</span>`;opts=gramOpts(it).map(i=>ITEMS[i]);lab=x=>x.de;cls='de';ans=`${it.toks.join(' ')} = ${it.de}`;}
     else{hint='Was gehört in die Lücke?';show=`<span class="jp" style="font-size:20px">${it.toks.map((x,i)=>i===it.gap?'<b style="color:var(--shu)">＿</b>':x).join(' ')}</span><br><small class="muted" style="font-size:13px">${D>=4?'':it.de}</small>`;
     const right=it.toks[it.gap];const o=shuffle([right,...it.wrong]);return{it,show,hint,labels:o,correct:o.indexOf(right),cls:'jp',ans:`${it.toks.join(' ')} = ${it.de}`};}}
