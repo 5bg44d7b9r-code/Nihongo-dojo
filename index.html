@@ -276,6 +276,13 @@ input[type=range]{width:100%;accent-color:var(--shu)}
 .dexg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0;max-height:52vh;overflow:auto}
 .dexc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 2px;text-align:center;display:flex;flex-direction:column;align-items:center;opacity:.55}.dexc.c{opacity:1;border-color:var(--good)}
 .dexc small{font-size:9px;color:var(--muted)}.dexc span{font-size:24px;line-height:1.1}.dexc b{font-size:9px;font-weight:600;white-space:nowrap;overflow:hidden;max-width:100%}
+.lexd{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:8px 0;overflow:hidden}.lexd summary{padding:12px 14px;font-weight:700;cursor:pointer;list-style:none}.lexd summary::after{content:'›';float:right;transition:.2s}.lexd[open] summary::after{transform:rotate(90deg)}
+.lexb{padding:0 14px 12px;font-size:15px;-webkit-user-select:text;user-select:text}.lexb p{margin:8px 0}.lexb .jp{font-size:17px}
+.lext{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}.lext th,.lext td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}.lext th{color:var(--muted);font-weight:600;font-size:12px}
+.lexex{background:var(--bg);border-radius:10px;padding:8px 10px;margin:8px 0}.lexex small{display:block;color:var(--muted);margin-top:2px}
+.lexbox{background:var(--l2);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:14px}
+.lexhint{display:block;margin:-6px auto 10px;font-size:14px}.lexbtn{font-size:14px}
+.cafe.house{background:#5A3E2A;box-shadow:0 4px 0 #3A2A1E}.cafe.house canvas{cursor:pointer}
 </style>
 </head>
 <body>
@@ -729,7 +736,7 @@ function render(){
   if(view==='session')return renderSession();
   const b=view==='kana'?kanaHTML():view==='words'?wordsHTML():view==='profile'?profileHTML():view==='cafe'?cafeView():homeHTML();
   app.innerHTML=`<main class="view">${b}</main>${tabbar()}`;
-  if(view==='cafe')cafeStart();
+  if(view==='cafe'){cafeMinis();cafeStart();houseStart();}
 }
 function tabbar(){const t=[['home','道','Lernen'],['kana','あ','Kana'],['words','語','Wörter'],['cafe','猫','Café'],['profile','私','Profil']];
   return `<nav class="tabbar">${t.map(([v,i,l])=>`<button data-act="tab" data-v="${v}" class="${view===v?'on':''}"><span class="ti jp">${i}</span><span>${l}</span></button>`).join('')}</nav>`;}
@@ -740,18 +747,20 @@ function homeHTML(){
   <div class="bubble"><div class="jp big">${ph[0]}</div><div class="muted small">${ph[1]}</div></div></header>
   <section class="stats">
    <div class="stat"><div class="sv">🔥 ${st}</div><div class="sl">${st===1?'Tag':'Tage'} Serie</div></div>
-   <div class="stat"><div class="sv">${d.sessions}/${S.settings.goal||3}</div><div class="sl">Sessions heute</div></div>
+   <div class="stat"><div class="sv">${fmtN(d.sessions)}/${S.settings.goal||3}</div><div class="sl">Sessions heute</div></div>
    <div class="stat"><div class="sv">${Math.round(d.ms/MIN)}</div><div class="sl">Min. heute</div></div>
   </section>
   ${(()=>{cafeInit();const sad=CATS.filter(k=>S.cafe.cats[k.id]&&(S.cafe.cats[k.id].hunger<30||S.cafe.cats[k.id].mood<30));return sad.length?`<button class="ghost" style="margin-top:12px;font-weight:600" data-act="tab" data-v="cafe">🐱 ${sad.map(k=>k.name).join(' & ')} ${sad.length>1?'vermissen':'vermisst'} dich – ab ins Café!</button>`:'';})()}
   <section class="card"><div class="row"><b>Level ${lv.level}</b><span class="muted">· ${lv.title}</span><span class="right muted small">${S.xp} XP</span></div>
    <div class="bar"><i style="width:${lv.pct}%"></i></div><div class="muted small">Noch ${lv.toNext} XP bis Level ${lv.level+1}</div></section>
   <button class="cta" data-act="start"><span class="cta-t">Session starten</span><span class="cta-s">${S.settings.minutes} Minuten · ${due} zum Wiederholen · ${nw} neu bereit</span></button>
+  <button class="ghost" style="font-weight:600" data-act="short">⚡ Kurz-Session · 5 Min. <span class="muted small">(zählt als halbe Session)</span></button>
   <button class="ghost mute" data-act="mute">${S.settings.silent?'🔇 Lautlos-Modus ist an – nur lesen, sehen & zeichnen':'🔊 Ton ist an – unterwegs? Tippe für Lautlos-Modus'}</button>
   <button class="ghost mute" data-act="treset">↩️ Heutigen Fortschritt zurücksetzen</button>
   <h2 class="sec">Gezielt üben</h2>
   <div class="trainrow">${Object.entries(FOCUS).map(([k,[i,n,d]])=>`<button data-act="focus" data-v="${k}"><span class="ti jp">${i}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div>
   <p class="muted small" style="margin-top:6px">Gleiche Session-Länge, aber nur diese Aufgabenart. Zählt auch fürs Tagesziel.</p>
+  <button class="ghost" style="font-weight:600" data-act="lex">📘 Grammatik-Lexikon – Grundregeln zum Nachlesen</button>
   <h2 class="sec">Dein Lernpfad</h2>${pathHTML()}`;
 }
 function pathHTML(){
@@ -781,7 +790,7 @@ function wordsHTML(){
     if(tr==='kanji')return `<button class="kc ${lvClass(id)}" data-act="item" data-id="${id}"><span class="jp">${it.char}</span><small>${it.de}</small></button>`;
     if(tr==='gram')return `<button class="wrow" data-act="item" data-id="${id}"><span class="wr"><b class="jp">${it.toks.join(' ')}</b><small>${it.pt} · ${it.de}</small></span><span class="dot ${lvClass(id)}"></span></button>`;
     return `<button class="wrow" data-act="item" data-id="${id}"><span class="jp wk">${it.kanji||it.kana}</span><span class="wr"><b>${it.de}</b><small><span class="jp">${it.kana}</span> · ${it.romaji}</small></span><span class="dot ${lvClass(id)}"></span></button>`;};
-  return `<h1 class="title">${tr==='kanji'?'Kanji':tr==='gram'?'Grammatik':'Wörter'}</h1>${seg}<p class="muted small">${sol}/${ids.length} gefestigt · Tippe für Details${tr==='vocab'?' und Aussprache':''}.</p>
+  return `<h1 class="title">${tr==='kanji'?'Kanji':tr==='gram'?'Grammatik':'Wörter'}</h1>${seg}${tr==='gram'?`<button class="cta" style="padding:12px;margin-bottom:10px;background:var(--ai);box-shadow:0 5px 0 #1C2850" data-act="lex"><span class="cta-t" style="font-size:18px">📘 Grammatik-Lexikon</span><span class="cta-s">Satzbau, Partikeln, Verben, Adjektive – alle Grundregeln</span></button>`:''}<p class="muted small">${sol}/${ids.length} gefestigt · Tippe für Details${tr==='vocab'?' und Aussprache':''}.</p>
   ${all.map(u=>{const un=isUnlocked(u);return `<h3 class="sub">${un?'':'🔒 '}${u.name}</h3>${un?'':`<div class="lockline">Wird frei, wenn „${PREREQ(u).name}“ zu 80 % gelernt ist.</div>`}
   <div class="${tr==='kanji'?'grid':''}" style="${un?'':'opacity:.5'}">${u.items.map(row).join('')}</div>`;}).join('')}
   ${legend()}`;
@@ -795,7 +804,7 @@ function profileHTML(){
   return `<h1 class="title">Profil</h1>
   <div class="sgrid">
    <div class="stat"><div class="sv">${Math.floor(tot/3600000)}:${pad(Math.floor(tot/MIN)%60)}</div><div class="sl">Lernzeit (Std.)</div></div>
-   <div class="stat"><div class="sv">${S.stats.sessions}</div><div class="sl">Sessions</div></div>
+   <div class="stat"><div class="sv">${fmtN(S.stats.sessions)}</div><div class="sl">Sessions</div></div>
    <div class="stat"><div class="sv">${acc} %</div><div class="sl">Trefferquote</div></div>
    <div class="stat"><div class="sv">🔥 ${streak()}</div><div class="sl">Tage-Serie</div></div>
   </div>
@@ -824,7 +833,7 @@ function profileHTML(){
    <button class="ghost" data-act="import">📥 Fortschritt wiederherstellen</button>
    <button class="ghost" data-act="treset">↩️ Heutigen Fortschritt zurücksetzen</button>
    <button class="ghost danger" data-act="reset">🔄 Gesamten Fortschritt zurücksetzen</button></div>
-  <p class="muted small" style="text-align:center">Nihongo Dojo · Version 5.2${hasVoice()?'':' · ⚠︎ Keine japanische Stimme gefunden'}</p>`;
+  <p class="muted small" style="text-align:center">Nihongo Dojo · Version 5.3${hasVoice()?'':' · ⚠︎ Keine japanische Stimme gefunden'}</p>`;
 }
 
 // ---------- Modals ----------
@@ -862,8 +871,9 @@ const FOCUS={draw:['✍️','Nur Zeichnen','Kana & Kanji nachzeichnen'],pic:['�
 const focusOK=id=>{const f=SESS&&SESS.focus,it=ITEMS[id];if(!f)return true;if(!it)return false;
   if(f==='draw')return (it.type==='kana'&&it.char.length===1)||it.type==='kanji';if(f==='pic')return it.type==='vocab'&&!!it.emo;if(f==='kanji')return it.type==='kanji';if(f==='gram')return it.type==='gram';
   if(f==='listen')return (it.type==='kana'&&it.char.length===1)||it.type==='vocab'||it.type==='gram';return it.type==='vocab';};
-function startSession(focus){snapToday();
-  SESS={focus:focus||null,elapsed:0,last:performance.now(),total:S.settings.minutes*MIN,saved:0,pending:[],newCount:0,right:0,wrong:0,xp:0,combo:0,best:0,learned:[],lastId:null,timeUp:false,ex:null,done:null,hist:[]};
+const fmtN=n=>String(Math.round(n*10)/10).replace('.',',');
+function startSession(focus,short){snapToday();
+  SESS={short:!!short,focus:focus||null,elapsed:0,last:performance.now(),total:(short?5:S.settings.minutes)*MIN,saved:0,pending:[],newCount:0,right:0,wrong:0,xp:0,combo:0,best:0,learned:[],lastId:null,timeUp:false,ex:null,done:null,hist:[]};
   view='session';window.scrollTo(0,0);nextEx();
 }
 const remain=()=>Math.max(0,SESS.total-SESS.elapsed);
@@ -894,7 +904,7 @@ function nextEx(){
   const pi=SESS.pending.findIndex(p=>p.wait<=0&&p.id!==SESS.lastId&&focusOK(p.id));
   if(pi>=0){id=SESS.pending[pi].id;SESS.pending.splice(pi,1);}
   if(!id){const d=dueList().filter(x=>x!==SESS.lastId&&focusOK(x)&&!SESS.pending.some(p=>p.id===x));if(d.length)id=d[0];}
-  if(!id&&SESS.newCount<S.settings.newPer&&(!SESS.focus||Math.random()<.35||!Object.keys(S.items).some(i=>focusOK(i)&&i!==SESS.lastId))){const n=nextNew();if(n){id=n;mode='learn';}}
+  if(!id&&SESS.newCount<(SESS.short?Math.ceil(S.settings.newPer/2):S.settings.newPer)&&(!SESS.focus||Math.random()<.35||!Object.keys(S.items).some(i=>focusOK(i)&&i!==SESS.lastId))){const n=nextNew();if(n){id=n;mode='learn';}}
   if(!id&&SESS.pending.length){const j=SESS.pending.findIndex(p=>p.id!==SESS.lastId&&focusOK(p.id));if(j>=0){id=SESS.pending[j].id;SESS.pending.splice(j,1);}}
   if(!id)id=practicePick();
   if(!id){const n=nextNew();if(n){id=n;mode='learn';}}
@@ -913,7 +923,7 @@ function makeEx(id){
   const it=ITEMS[id],b=Math.max(0,box(id)),v=audioOK();let ts;
   if(it.type==='kana'){ts=b<1?['k2r','r2k','trace']:b<3?['k2r','r2k','trace','write']:['k2r','r2k','write','type'];if(it.char.length>1)ts=ts.filter(x=>x!=='trace'&&x!=='write');if(v&&b>=1)ts.push('a2k');}
   else if(it.type==='kanji'){ts=b<1?['kj2de','kj2de','trace']:b<3?['kj2de','de2kj','kjread','trace']:['de2kj','kjread','kjread','write'];}
-  else if(it.type==='gram'){ts=b<1?['gfill','gmean']:['gfill','gfill','build','gmean'];if(v&&b>=1)ts.push('a2s');}
+  else if(it.type==='gram'){ts=b<1?['gmean']:b<2?['gmean','gfill','build']:['gfill','gfill','build','gmean'];if(v&&b>=1)ts.push('a2s');}
   else{ts=b<2?['jp2de','jp2de']:['de2jp','build','build','jp2de'];if(it.emo)ts.push(b<2?'jp2pic':'pic2jp','pic2jp');if(v)ts.push('a2de');}
   const f=SESS&&SESS.focus;
   if(f==='draw')ts=b<1?['trace','trace','write']:['trace','write','write'];
@@ -975,7 +985,7 @@ function learnHTML(ex){
    ${mnHTML(it)}
    <button class="primary" data-act="next">Verstanden →</button>`;
   if(it.type==='kanji')return `<span class="tag">✨ Neues Kanji · ${UNIT[it.unit].name}</span>${kanjiCard(it)}${soundBtn(it.exKana)}<button class="primary" data-act="next">Verstanden →</button>`;
-  if(it.type==='gram')return `<span class="tag">✨ Neue Grammatik · ${UNIT[it.unit].name}</span><div style="margin-top:10px">${gramCard(it)}</div>${soundBtn(it.kana)}<button class="primary" data-act="next">Verstanden →</button>`;
+  if(it.type==='gram')return `<span class="tag">✨ Neue Grammatik · ${UNIT[it.unit].name}</span><div style="margin-top:10px">${gramCard(it)}</div>${soundBtn(it.kana)}${lexBtn(it)}<button class="primary" data-act="next">Verstanden →</button>`;
   return `<span class="tag">✨ Neues Wort · ${UNIT[it.unit].name}</span>
    ${it.emo?`<div class="emo pop">${it.emo}</div>`:''}<div class="prompt"><div class="big-word jp pop">${it.kana}</div>${it.kanji?`<div class="kanji jp">${it.kanji}</div>`:''}<div class="roma">${it.romaji}</div></div>
    <div class="de-big">${it.de}</div>
@@ -1020,10 +1030,10 @@ function quizHTML(ex){
   let fb='';
   if(r){
     if(r.ok)fb=`<div class="fb ok pop">✓ Richtig! +${r.gain} XP</div>`;
-    else{const right=it.type==='kana'?`<span class="jp">${it.char}</span> = ${it.romaji}`:it.type==='kanji'?`<span class="jp">${it.char}</span> = ${it.de} · <span class="jp">${it.exKanji}</span> (<span class="jp">${it.exKana}</span>) = ${it.exDe}`:it.type==='gram'?`<span class="jp">${it.toks.join(' ')}</span><br>${it.de}<div class="small muted" style="margin-top:4px"><b>${it.pt}:</b> ${it.expl}</div>`:`<span class="jp">${it.kana}</span>${it.kanji?` (<span class="jp">${it.kanji}</span>)`:''} = ${it.de}`;
+    else{const right=it.type==='kana'?`<span class="jp">${it.char}</span> = ${it.romaji}`:it.type==='kanji'?`<span class="jp">${it.char}</span> = ${it.de} · <span class="jp">${it.exKanji}</span> (<span class="jp">${it.exKana}</span>) = ${it.exDe}`:it.type==='gram'?`<span class="jp">${it.toks.join(' ')}</span><br>${it.de}<div class="small muted" style="margin-top:4px"><b>${it.pt}:</b> ${it.expl}</div>${lexBtn(it)}`:`<span class="jp">${it.kana}</span>${it.kanji?` (<span class="jp">${it.kanji}</span>)`:''} = ${it.de}`;
       fb=`<div class="fb bad shake"><div><b>Nicht ganz.</b> Richtig: ${right}</div>${ex.t==='trace'||ex.t==='write'?`<button class="ghost" data-act="override">✋ War doch richtig – zählen lassen</button>`:''}${it.type==='kana'?`${mnHTML(it)}`:it.note?`<p class="small">${it.note}</p>`:''}<button class="primary" data-act="next">Weiter</button></div>`;}
   }
-  return `<div class="q">${q}</div><div class="prompt">${pr}</div>${body}${fb}`;
+  return `<div class="q">${q}</div><div class="prompt">${pr}</div>${it.type==='gram'&&!r?`<button class="chip lexhint" data-act="lex" data-id="${lexFor(it)}">💡 Regel</button>`:''}${body}${fb}`;
 }
 function showHist(i){
   const H=SESS.hist;if(i<0||i>=H.length-1)return;const it=ITEMS[H[i]];
@@ -1476,8 +1486,8 @@ function cafeBg(){
     R('#6FA35A',0,66,CW,CH-66);for(let k=0;k<70;k++){const a=(k*37)%CW,b=70+((k*53)%78);R('#5E9150',a,b,2,1);R('#5E9150',a+1,b-1,1,1);}
     R('#9A9A9A',6,134,14,5);R('#B0B0B0',7,133,12,2);
   }else if(room==='nekobeya'){
-    R('#D8C3A0',0,0,CW,76);for(let i=0;i<CW;i+=10)R('#CBB48E',i,0,1,72);R('#8A5A36',0,70,CW,6);R('#6B4A30',0,70,CW,1);
-    planks(76,'#A9784C','#93653E',8);win(84,8);
+    R('#F2D4D8',0,0,CW,76);for(let k=0;k<16;k++){const a=34+(k*29)%100,b=6+(k*19)%56;R('#E3AEB8',a,b,3,3);R('#E3AEB8',a-2,b-2,1,1);R('#E3AEB8',a+1,b-3,1,1);R('#E3AEB8',a+4,b-2,1,1);}R('#C98A96',0,70,CW,6);R('#A86A76',0,70,CW,1);
+    R('#E8BFC6',0,76,CW,CH-76);for(let y=78;y<CH;y+=6)for(let xx=(y%12?3:0);xx<CW;xx+=6)R('#DDAFB8',xx,y,2,1);win(84,8);
     // Tür mit Katzenklappe (links)
     R('#6B4A30',2,22,26,108);R('#9A6A42',4,24,22,104);R('#B5814F',6,26,18,48);R('#B5814F',6,78,18,20);R('#E0A526',22,76,2,4);
     R('#4A3424',7,108,16,18);R('#2A2220',8,109,14,16);
@@ -1489,6 +1499,20 @@ function cafeBg(){
     planks(92,'#9A7A5A','#7E6246',7);R('#8A8A9A',0,86,CW,2);for(let i=0;i<CW;i+=12)R('#8A8A9A',i,86,2,8);
     R('#B83A2E',6,134,14,5);R('#D9574A',7,133,12,2);
   }
+
+  // Eigene Note für jeden Raum
+  if(room==='main'){R('#2F3A33',112,10,28,30);R('#8A5A36',111,9,30,1);R('#8A5A36',111,40,30,1);x.fillStyle='#F4F1EC';x.font='bold 6px sans-serif';x.textAlign='center';x.fillText('メニュー',126,17);R('#E8E1D6',116,21,14,1);R('#E8E1D6',116,25,18,1);R('#E8E1D6',116,29,12,1);R('#F7D36B',116,33,8,1);
+    for(const lx of [64,100]){R('#3A3A3A',lx,0,1,10);R('#E0A526',lx-4,10,9,4);R('#FFF3B0',lx-3,14,7,1);}}
+  else if(room==='washitsu'){R('#6B4A30',100,4,42,68);R('#8A6A4A',102,6,38,64);R('#F4EFE3',112,10,18,40);R('#6B4A30',110,9,22,2);R('#6B4A30',110,50,22,2);x.fillStyle='#2A2220';x.font='bold 12px serif';x.textAlign='center';x.fillText('猫',121,28);x.font='9px serif';x.fillText('◡',121,40);
+    R('#5A6A3A',114,60,14,8);R('#3E7A3A',118,54,2,6);R('#E8506A',117,52,4,3);R('#6B4A30',2,4,1,68);R('#6B4A30',50,4,1,68);}
+  else if(room==='daidokoro'){R('#E8E8EC',116,12,24,64);R('#CFD2DA',116,40,24,1);R('#9AA0AE',136,20,1,12);R('#9AA0AE',136,46,1,14);R('#BFC4CE',117,13,22,1);
+    R('#3A3A3A',40,48,20,4);R('#6B6B6B',44,40,12,8);R('#8A8A8A',43,39,14,2);x.fillStyle='rgba(255,255,255,.5)';x.fillRect(48,32,1,5);x.fillRect(51,30,1,6);
+    R('#8A8A8A',10,8,1,10);R('#6B6B6B',6,18,10,3);R('#8A8A8A',22,8,1,12);R('#B8B0A4',20,20,5,5);}
+  else if(room==='niwa'){R('#7A7A7A',118,96,12,4);R('#9A9A9A',120,82,8,14);R('#F7D36B',122,86,4,4);R('#7A7A7A',116,78,16,4);R('#8A8A8A',119,74,10,4);
+    x.fillStyle='#3A8DC1';x.beginPath();x.ellipse(36,140,22,6,0,0,7);x.fill();R('#6FB6E0',24,139,8,1);R('#E07A2A',40,140,3,1);
+    for(const bx of [2,8,14]){R('#6FA35A',bx,10,3,56);for(let y=16;y<66;y+=10)R('#4E7A3A',bx,y,3,1);}}
+  else if(room==='okujou'){for(let i=0;i<9;i++){const lx=6+i*16,ly=20+Math.sin(i*1.3)*3;R('#3A3A3A',lx,ly-1,16,1);R(['#E8506A','#F7D36B','#6FB6E0','#9BC46A'][i%4],lx+7,ly,3,3);}
+    for(const px of [4,124]){R('#B86A3A',px,112,14,10);x.fillStyle='#3E9A4E';x.beginPath();x.arc(px+7,108,8,0,7);x.fill();}}
   if(fest&&FDECO[fest[4]]&&(room==='main'||room==='niwa'||(room==='okujou'&&fest[4]==='kodomonohi')))for(const [col,a,b,w,hh] of FDECO[fest[4]])R(col,a+(room==='okujou'?0:0),b,w,hh);
   for(const s of SHOP)if(s.kind==='deco'&&s.room===room&&own[s.id])for(const [col,a,b,w,hh] of s.d)R(col,a,b,w,hh);
   if(room==='main'){R('#6B8FC2',128,134,14,8);R('#E8DCC8',129,134,12,2);if(lb>0){R('#8A6A3A',131,134,2,1);R('#8A6A3A',136,134,2,1);}if(lb>1){R('#8A6A3A',133,135,2,1);R('#7FA65A',131,128,1,3);R('#7FA65A',134,126,1,3);R('#7FA65A',137,128,1,3);}}
@@ -1500,6 +1524,97 @@ function cafeRT(id){
   return CAFE_RT[id];
 }
 function cafeSay(id,txt,de,sec){const r=cafeRT(id);r.bub=[txt,de];r.bubT=sec||6;}
+// ---------- Neko-Café: das ganze Haus von oben ----------
+const HPOS={washitsu:[0,0],main:[1,0],daidokoro:[2,0],nekobeya:[0,1],niwa:[1,1],okujou:[2,1]};
+const RWD=64,RHT=56,HW=3*RWD+4,HH=2*RHT+4;
+let OVR={},HOUSE_LOOP=0,HOUSE_LAST=0,HOUSE_BG=null,HOUSE_BGKEY='';
+const hRect=id=>{const [cx,cy]=HPOS[id];return{x:2+cx*RWD,y:2+cy*RHT,w:RWD,h:RHT};};
+const hOpen=id=>!!(S.cafe&&S.cafe.rooms&&S.cafe.rooms[id]);
+function hNeighbors(id){const [cx,cy]=HPOS[id];return Object.keys(HPOS).filter(o=>{const [ox,oy]=HPOS[o];return Math.abs(ox-cx)+Math.abs(oy-cy)===1;});}
+function hDoor(a,b){const A=hRect(a),B=hRect(b);if(A.y===B.y){const x=Math.max(A.x,B.x);return{x,y:A.y+A.h/2+6};}const y=Math.max(A.y,B.y);return{x:A.x+A.w/2,y};}
+function hPathRooms(from,to){const prev={[from]:null},q=[from];while(q.length){const r=q.shift();if(r===to)break;for(const n of hNeighbors(r))if(!(n in prev)&&hOpen(n)){prev[n]=r;q.push(n);}}
+  if(!(to in prev))return null;const p=[];for(let r=to;r;r=prev[r])p.unshift(r);return p;}
+const hRandPt=id=>{const R=hRect(id);return{x:R.x+10+Math.random()*(R.w-20),y:R.y+16+Math.random()*(R.h-24)};};
+function hLoc(id){const c=S.cafe;c.loc=c.loc||{};if(!c.loc[id]||!hOpen(c.loc[id]))c.loc[id]='main';return c.loc[id];}
+function hOV(id){if(!OVR[id]){const p=hRandPt(hLoc(id));OVR[id]={x:p.x,y:p.y,path:[],wait:2+Math.random()*6,dest:null,leaving:0,dir:1};}return OVR[id];}
+function houseGo(id,to,fast){const from=hLoc(id),o=hOV(id);if(from===to){o.path=[hRandPt(to)];o.dest=to;return true;}
+  const rp=hPathRooms(from,to);if(!rp)return false;const pts=[];for(let i=0;i<rp.length-1;i++){const d=hDoor(rp[i],rp[i+1]);pts.push({x:d.x,y:d.y,enter:rp[i+1],from:rp[i]});}pts.push(hRandPt(to));
+  o.dest=to;o.fast=!!fast;
+  // Wenn man den Raum gerade ansieht: Katze geht erst sichtbar zur Tür
+  if(view==='cafe'&&S.cafe.view!=='house'&&(S.cafe.room||'main')===from&&!fast){o.leaving=1.6;o.leaveDir=hDoor(rp[0],rp[1]).x>=hRect(from).x+hRect(from).w-1?1:hDoor(rp[0],rp[1]).x<=hRect(from).x+1?-1:1;o.pending=pts;}
+  else o.path=pts;return true;}
+function houseTick(dt){if(!S.cafe)return;const c=S.cafe,hr=new Date().getHours(),night=hr>=22||hr<7;
+  for(const k of CATS){if(!c.cats[k.id])continue;const o=hOV(k.id);
+    if(o.leaving>0){o.leaving-=dt;if(o.leaving<=0&&o.pending){o.path=o.pending;o.pending=null;}continue;}
+    if(o.path.length){const p=o.path[0],dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy),sp=(o.fast?34:16)*dt;o.dir=dx>=0?1:-1;
+      if(d<=sp){o.x=p.x;o.y=p.y;o.path.shift();if(p.enter){c.loc[k.id]=p.enter;}if(!o.path.length){o.wait=4+Math.random()*10;o.fast=false;save();}}
+      else{o.x+=dx/d*sp;o.y+=dy/d*sp;}continue;}
+    o.wait-=dt;if(o.wait>0)continue;
+    const st=c.cats[k.id],cur=hLoc(k.id),opts=hNeighbors(cur).filter(hOpen);
+    const watched=view==='cafe'&&c.view!=='house'&&(c.room||'main')===cur;
+    const leaveP=night?.08:watched?.18:.35;
+    if(opts.length&&Math.random()<leaveP&&st.mood>15){const all=Object.keys(HPOS).filter(r=>r!==cur&&hOpen(r));houseGo(k.id,rand(all));}
+    else{o.path=[hRandPt(cur)];o.wait=3+Math.random()*8;}
+  }}
+setInterval(()=>{const now=performance.now(),dt=HOUSE_LAST?Math.min(.5,(now-HOUSE_LAST)/1000):0;HOUSE_LAST=now;if(view==='cafe'&&!document.hidden)houseTick(dt);},100);
+function houseBg(){
+  const c=S.cafe,hr=new Date().getHours(),key=Object.keys(c.rooms).sort().join()+'|'+Object.keys(c.own).sort().join()+'|'+(hr>=7&&hr<19?'d':'n');
+  if(HOUSE_BG&&HOUSE_BGKEY===key)return HOUSE_BG;HOUSE_BGKEY=key;
+  const cv=document.createElement('canvas');cv.width=HW;cv.height=HH;const x=cv.getContext('2d');const R=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w,h);};
+  R('#5A3E2A',0,0,HW,HH);
+  for(const id of Object.keys(HPOS)){const {x:rx,y:ry,w,h}=hRect(id),ix=rx+2,iy=ry+2,iw=w-4,ih=h-4;
+    if(id==='main'){R('#C08A58',ix,iy,iw,ih);for(let yy=iy;yy<iy+ih;yy+=5){R('#A87448',ix,yy,iw,1);for(let xx=ix+((yy/5)%2)*10;xx<ix+iw;xx+=20)R('#A87448',xx,yy,1,5);}
+      R('#6B4A30',ix+iw-14,iy+2,12,30);R('#8A5A36',ix+iw-13,iy+3,10,28);R('#3A3A3A',ix+iw-11,iy+5,6,4);R('#F4F1EC',ix+iw-10,iy+12,3,3);
+      for(const [tx,ty] of [[ix+12,iy+16],[ix+28,iy+34],[ix+12,iy+40]]){x.fillStyle='#E8D9BC';x.beginPath();x.arc(tx,ty,5,0,7);x.fill();x.fillStyle='#8A5A36';x.beginPath();x.arc(tx,ty,1.5,0,7);x.fill();}}
+    else if(id==='washitsu'){R('#C9C38A',ix,iy,iw,ih);for(let yy=iy;yy<iy+ih;yy+=13){R('#5A4A2A',ix,yy,iw,1);for(let xx=ix+((yy-iy)/13%2)*13;xx<ix+iw;xx+=26)R('#5A4A2A',xx,yy,1,13);}
+      R('#6B4A30',ix+20,iy+20,20,12);R('#8A5A36',ix+21,iy+21,18,10);R('#E8D9BC',ix+2,iy+2,iw-4,3);for(let xx=ix+2;xx<ix+iw-2;xx+=6)R('#8A6A4A',xx,iy+2,1,3);}
+    else if(id==='daidokoro'){for(let yy=iy;yy<iy+ih;yy+=6)for(let xx=ix;xx<ix+iw;xx+=6)R(((xx-ix)/6+(yy-iy)/6)%2?'#E8E1D6':'#C9BBA4',xx,yy,6,6);
+      R('#8A5A36',ix,iy,iw,9);R('#B8B0A4',ix+8,iy+1,14,7);for(const [a,b] of [[11,3],[17,3],[11,6],[17,6]]){x.fillStyle='#3A3A3A';x.beginPath();x.arc(ix+a,iy+b,1.4,0,7);x.fill();}
+      R('#F4F1EC',ix+iw-11,iy+1,10,15);R('#CFC6B8',ix+iw-11,iy+8,10,1);R('#9AA0AE',ix+iw-3,iy+3,1,3);}
+    else if(id==='nekobeya'){R('#E8BFC6',ix,iy,iw,ih);for(let k=0;k<14;k++){const a=ix+4+(k*23)%(iw-8),b=iy+4+(k*17)%(ih-8);R('#D9A3AE',a,b,2,2);R('#D9A3AE',a-2,b-2,1,1);R('#D9A3AE',a+1,b-3,1,1);R('#D9A3AE',a+3,b-2,1,1);}
+      x.fillStyle='#B98E5E';x.beginPath();x.arc(ix+10,iy+12,6,0,7);x.fill();x.fillStyle='#D9B98A';x.beginPath();x.arc(ix+10,iy+12,3.5,0,7);x.fill();
+      R('#4A3424',rx,ry+h/2-5,2,10);R('#7FB0D8',rx,ry+h/2-4,2,8);
+      if(c.own.hoiiru){x.strokeStyle='#3A6BC2';x.lineWidth=3;x.beginPath();x.arc(ix+iw-14,iy+ih-14,10,0,7);x.stroke();}}
+    else if(id==='niwa'){R('#6FA35A',ix,iy,iw,ih);for(let k=0;k<40;k++)R('#5E9150',ix+(k*29)%iw,iy+(k*17)%ih,2,1);
+      x.fillStyle='#3A8DC1';x.beginPath();x.ellipse(ix+iw-16,iy+ih-14,11,7,0,0,7);x.fill();x.fillStyle='#6FB6E0';x.fillRect(ix+iw-22,iy+ih-16,5,1);
+      for(const [a,b] of [[10,10],[18,20],[26,30],[34,40]]){x.fillStyle='#A8A49A';x.beginPath();x.ellipse(ix+a,iy+b,3.5,2.5,0,0,7);x.fill();}
+      for(const [a,b] of [[8,40],[50,8]]){x.fillStyle='#2F7A3A';x.beginPath();x.arc(ix+a,iy+b,5,0,7);x.fill();}
+      R('#9A9A9A',ix+iw-8,iy+4,5,5);R('#C9C3B8',ix+iw-7,iy+5,3,3);}
+    else if(id==='okujou'){R('#A89E90',ix,iy,iw,ih);for(let yy=iy;yy<iy+ih;yy+=10)R('#968C7E',ix,yy,iw,1);for(let xx=ix;xx<ix+iw;xx+=10)R('#968C7E',xx,iy,1,ih);
+      R('#8A8A9A',ix,iy+ih-2,iw,2);R('#8A8A9A',ix+iw-2,iy,2,ih);for(const [a,b] of [[8,8],[iw-10,8],[iw-10,ih-12]]){R('#B86A3A',ix+a-3,iy+b,6,5);x.fillStyle='#3E9A4E';x.beginPath();x.arc(ix+a,iy+b-1,4,0,7);x.fill();}
+      R('#6B4A30',ix+4,iy+ih-14,10,10);for(let yy=iy+ih-13;yy<iy+ih-4;yy+=3)R('#8A5A36',ix+5,yy,8,1);}
+    // gekaufte Möbel als kleine Symbole
+    const decos=SHOP.filter(s=>s.kind==='deco'&&s.room===id&&c.own[s.id]&&s.id!=='hoiiru');
+    x.font='9px sans-serif';x.textAlign='center';x.textBaseline='middle';decos.forEach((s,i)=>{x.fillText(s.emo,ix+12+(i%4)*13,iy+ih-8-Math.floor(i/4)*11);});
+    if(!hOpen(id)){x.fillStyle='rgba(20,16,14,.78)';x.fillRect(ix,iy,iw,ih);x.fillStyle='#F4F1EC';x.font='10px sans-serif';x.fillText('🔒',ix+iw/2,iy+ih/2-6);x.font='bold 6px sans-serif';x.fillText(ROOMM[id].price+' 円',ix+iw/2,iy+ih/2+6);}
+    x.fillStyle='rgba(255,253,248,.85)';x.font='bold 6px sans-serif';const lab=ROOMM[id].jp;const tw=x.measureText(lab).width+4;x.fillRect(ix+1,iy+1,tw,8);x.fillStyle='#1F2433';x.textAlign='left';x.fillText(lab,ix+3,iy+5.5);x.textAlign='center';
+  }
+  // Türen zwischen offenen Räumen
+  for(const a of Object.keys(HPOS))for(const b of hNeighbors(a)){if(a>b)continue;const d=hDoor(a,b),open=hOpen(a)&&hOpen(b),A=hRect(a),B=hRect(b);
+    if(A.y===B.y)R(open?'#E8D9BC':'#3A2A1E',d.x-2,d.y-6,4,12);else R(open?'#E8D9BC':'#3A2A1E',d.x-6,d.y-2,12,4);}
+  if(!(hr>=7&&hr<19)){x.fillStyle='rgba(20,30,70,.28)';x.fillRect(0,0,HW,HH);}
+  return HOUSE_BG=cv;
+}
+function houseStart(){
+  cancelAnimationFrame(HOUSE_LOOP);const cv=$('#housec');if(!cv)return;
+  const box=$('#house').getBoundingClientRect(),dpr=window.devicePixelRatio||1,s=Math.max(1,Math.floor(box.width*dpr/HW));
+  const cw=Math.floor(box.width);cv.width=HW*s;cv.height=HH*s;cv.style.width=cw+'px';cv.style.height=Math.round(cw*HH/HW)+'px';
+  const ctx=cv.getContext('2d'),css=cw/HW;let tick=0,acc=0,last=performance.now();
+  cv.onclick=e=>{ensureAudio();const b=cv.getBoundingClientRect(),px=(e.clientX-b.left)/css,py=(e.clientY-b.top)/css;
+    const ck=CATS.filter(k=>S.cafe.cats[k.id]).find(k=>{const o=hOV(k.id);return Math.abs(o.x-px)<7&&py>o.y-12&&py<o.y+3;});
+    if(ck){const st=S.cafe.cats[ck.id];toast(`${ck.name} (${ck.jp}) · ${ROOMM[hLoc(ck.id)].jp} · ${st.mood>70?'😊':st.mood>35?'😐':'😿'}`);return;}
+    const r=Object.keys(HPOS).find(id=>{const R=hRect(id);return px>=R.x&&px<R.x+R.w&&py>=R.y&&py<R.y+R.h;});if(!r)return;
+    if(!hOpen(r)){ACT.croom({dataset:{id:r}});return;}S.cafe.room=r;S.cafe.view='room';save();render();};
+  const loop=now=>{if(view!=='cafe'||!document.body.contains(cv))return;const dt=Math.min(.1,(now-last)/1000);last=now;acc+=dt;if(acc>.16){acc=0;tick++;}
+    ctx.setTransform(s,0,0,s,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(houseBg(),0,0);
+    const cats=CATS.filter(k=>S.cafe.cats[k.id]).map(k=>[k,hOV(k.id)]).sort((a,b)=>a[1].y-b[1].y);
+    for(const [k,o] of cats){const moving=o.path.length>0,pose=moving?'walk'+(tick%2):(S.cafe.cats[k.id].mood<25||new Date().getHours()>=22?'loaf0':'sit'+(Math.floor(tick/5)%2));
+      ctx.fillStyle='rgba(40,25,15,.3)';ctx.beginPath();ctx.ellipse(o.x,o.y,6,1.6,0,0,7);ctx.fill();
+      ctx.save();ctx.translate(Math.round(o.x),Math.round(o.y)-16);if(moving&&o.dir<0)ctx.scale(-1,1);ctx.drawImage(catSprite(k,pose),-8,0,16,16);ctx.restore();}
+    HOUSE_LOOP=requestAnimationFrame(loop);};
+  HOUSE_LOOP=requestAnimationFrame(loop);
+}
+
 // ---------- Neko-Café: Erweiterungen ----------
 const TRICKS=[
  {id:'osuwari',jp:'おすわり',ro:'osuwari',de:'Sitz',anim:'happy'},
@@ -1558,12 +1673,10 @@ function wishFulfil(id){const st=S.cafe.cats[id],k=CATS.find(q=>q.id===id),n=st.
   setTimeout(()=>{toast(`🎁 Wunsch erfüllt! ${k.name} ist überglücklich · +30 円`);sfx('lvl');},300);
   if(n<3)setTimeout(()=>{if(!S.cafe.cats[id].wish.done||S.cafe.cats[id].wish.day!==dk())return;S.cafe.cats[id].wish=newWish(n+1);save();const t=wishTxt(S.cafe.cats[id].wish);cafeSay(id,t[0],t[1],7);if(view==='cafe')render();},4000);}
 function cafeWishAct(id,act){const st=S.cafe&&S.cafe.cats[id];if(!st||!st.wish||st.wish.done||st.wish.act!==act)return;wishFulfil(id);}
-function nbVisible(id){return (S.cafe.room||'main')!=='nekobeya'||!!NB.in[id];}
-function nbCall(){const out=CATS.filter(k=>S.cafe.cats[k.id]&&!NB.in[k.id]);
+function nbVisible(id){return hLoc(id)===(S.cafe.room||'main');}
+function nbCall(){const out=CATS.filter(k=>S.cafe.cats[k.id]&&hLoc(k.id)!=='nekobeya');
   if(!out.length){toast('Alle Katzen sind schon da 🐱');return;}
-  speak('おいで');toast('🛍️ シャカシャカ！ おいで (oide) = Komm her!');
-  out.forEach((k,i)=>setTimeout(()=>{if((S.cafe.room||'main')!=='nekobeya')return;NB.in[k.id]=true;const r=cafeRT(k.id);r.x=14;r.y=128;r.state='walk';r.goWheel=false;r.tx=40+Math.random()*50;r.dir=1;NB.flap=.7;
-    const g=rand([['にゃー！','Miau!'],['ごはん？','Futter?'],['きたよ！','Bin da!']]);cafeSay(k.id,g[0],g[1],3);if(i===out.length-1)setTimeout(()=>{if(view==='cafe'&&S.cafe.room==='nekobeya'){const y=scrollY;render();scrollTo(0,y);}},1500);try{tone(520,0,.12,'triangle',.05);tone(380,.1,.18,'triangle',.05);}catch(_){}},900*i+400));}
+  speak('おいで');toast('🛍️ シャカシャカ！ おいで (oide) = Komm her!');out.forEach(k=>houseGo(k.id,'nekobeya',true));}
 function nbShake(){const now=Date.now();if(now-NB.lastShake>2500)NB.shakes=0;NB.lastShake=now;NB.shakes++;
   const el=$('#sack');if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');}
   const cnt=$('#sackn');if(cnt)cnt.textContent=NB.shakes>=5?'シャカシャカ！':'シャカ'.repeat(Math.min(NB.shakes,4))+' ('+NB.shakes+'/5)';
@@ -1586,7 +1699,7 @@ function cafeExtra(){ // nach cafeInit: Werte ergänzen, Wünsche & Geschenke
 }
 function cafeInit(){
   if(!S.cafe){S.cafe={cats:{},inv:{sakana:2,miruku:1},own:{},last:Date.now()};if(S.yen==null)S.yen=100;}
-  const c=S.cafe;c.inv=c.inv||{};c.own=c.own||{};c.rooms=c.rooms||{main:true};c.room=c.room||'main';c.accOwn=c.accOwn||{};
+  const c=S.cafe;c.inv=c.inv||{};c.own=c.own||{};c.rooms=c.rooms||{main:true};c.room=c.room||'main';c.accOwn=c.accOwn||{};c.view=c.view||'house';c.loc=c.loc||{};
   for(const k of CATS)if(!c.cats[k.id]&&(S.stats.sessions||0)>=k.unlock){c.cats[k.id]={hunger:75,mood:75,aff:0,pet:0,petAt:0,play:0,thirst:80,groom:80};if(k.unlock>0)setTimeout(()=>toast(`🐱 Neue Katze: ${k.name} (${k.jp}) ist eingezogen!`),400);}
   cafeDecay();cafeExtra();
 }
@@ -1611,9 +1724,11 @@ function cafeView(){
   <div class="row" style="margin-bottom:8px;flex-wrap:wrap"><span class="chip">💴 <b>${S.yen||0}</b> 円</span><span class="chip">${sea[2]} <span class="jp">${sea[0]}</span> · ${sea[1]}</span></div>
   ${fest?`<div class="card" style="padding:10px 14px;margin:0 0 8px;border-left:4px solid var(--shu)"><b>${fest[5]} <span class="jp">${fest[6]}</span></b><div class="muted small">${fest[7]}</div></div>`:''}
   <div class="rooms">${ROOMS.map(r=>`<button class="${c.room===r.id?'on':''} ${c.rooms[r.id]?'':'lk'}" data-act="croom" data-id="${r.id}"><span class="jp">${r.jp}</span><small>${c.rooms[r.id]?r.de:'🔒 '+r.price+' 円'}</small></button>`).join('')}</div>
-  <div class="cafe" id="cafe"><canvas id="cafec"></canvas><div id="cafebub"></div></div>
-  <p class="muted small" style="text-align:center;margin:6px 0 0">Tippe eine Katze zum Streicheln 🤚${c.room==='nekobeya'&&c.own.hoiiru?' · Tippe aufs Laufrad 🎡':''}</p>
-  ${c.room==='nekobeya'?(()=>{const out=cats.filter(k=>!NB.in[k.id]);return `<div class="card" style="padding:10px 14px;display:flex;gap:12px;align-items:center"><button class="sack" id="sack" data-act="cshake">🛍️</button><div style="flex:1"><b>${out.length?'Die Katzen sind draußen!':'Alle Katzen sind da 🐱'}</b><div class="small">${out.length?`Schüttel den Futtersack: tippe ihn 5× schnell hintereinander. Dann kommen ${out.map(k=>k.name).join(' & ')} durch die Katzenklappe.`:'Tipp: Mit dem Futtersack kannst du sie auch später wieder rufen.'}</div><div class="small muted"><span class="jp">ふくろ</span> fukuro = Sack · <span class="jp">おいで</span> oide = Komm her!</div><div class="jp" id="sackn" style="font-weight:700;color:var(--shu)"></div></div></div>`;})():''}
+  <div class="seg"><button class="${c.view==='house'?'on':''}" data-act="cview" data-v="house">🏠 Haus von oben</button><button class="${c.view!=='house'?'on':''}" data-act="cview" data-v="room">🔍 ${ROOMM[c.room].de}</button></div>
+  ${c.view==='house'?`<div class="cafe house" id="house"><canvas id="housec"></canvas></div><p class="muted small" style="text-align:center;margin:6px 0 0">Tippe einen Raum zum Hineinschauen · tippe eine Katze, um zu sehen, wo sie ist</p>`
+  :`<div class="cafe" id="cafe"><canvas id="cafec"></canvas><div id="cafebub"></div></div>
+  <p class="muted small" style="text-align:center;margin:6px 0 0">Tippe eine Katze zum Streicheln 🤚${c.room==='nekobeya'&&c.own.hoiiru?' · Tippe aufs Laufrad 🎡':''} · ${(()=>{const n=cats.filter(k=>hLoc(k.id)===c.room).length;return n?n+' von '+cats.length+' Katzen sind hier':'Gerade ist keine Katze hier'})()}</p>`}
+  ${c.room==='nekobeya'&&c.view!=='house'?(()=>{const out=cats.filter(k=>hLoc(k.id)!=='nekobeya');return `<div class="card" style="padding:10px 14px;display:flex;gap:12px;align-items:center"><button class="sack" id="sack" data-act="cshake">🛍️</button><div style="flex:1"><b>${out.length?'Einige Katzen sind woanders im Haus':'Alle Katzen sind da 🐱'}</b><div class="small">${out.length?`Schüttel den Futtersack: tippe ihn 5× schnell hintereinander. Dann kommen ${out.map(k=>k.name).join(' & ')} angerannt und durch die Katzenklappe.`:'Tipp: Mit dem Futtersack kannst du sie jederzeit hierher rufen.'}</div><div class="small muted"><span class="jp">ふくろ</span> fukuro = Sack · <span class="jp">おいで</span> oide = Komm her!</div><div class="jp" id="sackn" style="font-weight:700;color:var(--shu)"></div></div></div>`;})():''}
   <div class="card" style="padding:10px 14px"><b>🏠 Haushalt</b>
    <div class="row2" style="margin-top:6px"><button class="ghost" style="margin:0;padding:9px" data-act="cwater">💧 Wasser auffüllen<br><small class="muted">Napf: ${Math.round(thirstAvg)} %</small></button><button class="ghost" style="margin:0;padding:9px" data-act="clitter">🧹 Katzenklo<br><small class="muted">${lit}</small></button></div></div>
   <h2 class="sec">Deine Katzen</h2>
@@ -1624,7 +1739,7 @@ function cafeView(){
     <div class="wish">${s.wish.done?(wn>=3?'✅ Alle 3 Wünsche für heute erfüllt':'✅ Wunsch erfüllt – gleich kommt ein neuer …'):`💭 <span class="muted small">${wn}/3</span> <span class="jp">${wishJp}</span> <button class="chip" style="font-size:12px;padding:1px 8px" data-act="cwishde" data-de="${wishDe}">?</button>`}</div>
     <div class="bars2">${bar('おなか Hunger',s.hunger,'#E0A526')}${bar('きぶん Laune',s.mood,'#D9442B')}${bar('のど Durst',s.thirst,'#3A8DC1')}${bar('けなみ Fell',s.groom,'#7A5BD6')}</div>
     <div class="cbtns"><button data-act="cfeed" data-id="${k.id}">🍣<br>Füttern</button><button data-act="cplay" data-id="${k.id}">🧶<br>Spielen</button><button data-act="cbrush" data-id="${k.id}">🪮<br>Bürsten</button><button data-act="ctrick" data-id="${k.id}">🐾<br>Tricks</button><button data-act="cdress" data-id="${k.id}">🎀<br>Anziehen</button></div></div></div>`;}).join('')}
-  ${locked.map(k=>`<div class="card catcard" style="opacity:.55"><div class="catmini" style="display:grid;place-items:center;font-size:28px">❔</div><div><b>${k.name}</b> <span class="jp muted">${k.jp}</span><div class="muted small">Zieht nach ${k.unlock} vollständigen Sessions ein (du hast ${S.stats.sessions||0})</div></div></div>`).join('')}
+  ${locked.map(k=>`<div class="card catcard" style="opacity:.55"><div class="catmini" style="display:grid;place-items:center;font-size:28px">❔</div><div><b>${k.name}</b> <span class="jp muted">${k.jp}</span><div class="muted small">Zieht nach ${k.unlock} vollständigen Sessions ein (du hast ${fmtN(S.stats.sessions||0)} · Kurz-Sessions zählen halb)</div></div></div>`).join('')}
   <h2 class="sec">お店 · Laden</h2>
   <div class="seg"><button class="${cafeTab==='food'?'on':''}" data-act="ctab" data-v="food">🍣</button><button class="${cafeTab==='toy'?'on':''}" data-act="ctab" data-v="toy">🧶</button><button class="${cafeTab==='acc'?'on':''}" data-act="ctab" data-v="acc">🎀</button><button class="${cafeTab==='deco'?'on':''}" data-act="ctab" data-v="deco">🏮</button></div>
   <p class="muted small" style="margin:-4px 0 8px">${cafeTab==='food'?'Futter':cafeTab==='toy'?'Spielzeug & Pflege':cafeTab==='acc'?'Mode für deine Katzen':`Möbel für: <b class="jp">${ROOMM[c.room].jp}</b> · ${ROOMM[c.room].de} – wechsle oben den Raum für andere Möbel.`}</p>
@@ -1634,18 +1749,18 @@ function cafeView(){
    ${owned?'<span class="muted small">✓ gekauft</span>':`<button class="chip" style="font-weight:700" data-act="cbuy" data-id="${s.id}">${s.price} 円</button>`}</div>`;}).join('')}
   <p class="muted small">Jede richtige Antwort bringt Yen. Abgeschlossene Sessions machen deine Katzen glücklich. Wenn du länger nicht lernst, werden sie hungrig und durstig – aber keine Sorge, sie warten immer auf dich.</p>`;
 }
+function cafeMinis(){document.querySelectorAll('.catmini[data-cat]').forEach(m=>{const k=CATS.find(q=>q.id===m.dataset.cat);const x=m.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,32,32);x.drawImage(catSprite(k,'sit0'),0,0);drawAcc(x,k.id,'sit0',0,0);});}
 function cafeStart(){
-  cancelAnimationFrame(CAFE_LOOP);const cv=$('#cafec');if(!cv)return;
+  cancelAnimationFrame(CAFE_LOOP);const cv=$('#cafec');if(!cv)return;const seenIn=new Set(CATS.filter(k=>S.cafe.cats[k.id]&&nbVisible(k.id)).map(k=>k.id));
   const box=$('#cafe').getBoundingClientRect(),dpr=window.devicePixelRatio||1,s=Math.max(1,Math.floor(box.width*dpr/CW));
   const cw=Math.floor(box.width);cv.width=CW*s;cv.height=CH*s;cv.style.width=cw+'px';cv.style.height=Math.round(cw*CH/CW)+'px';
   const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;const css=cw/CW;
-  document.querySelectorAll('.catmini[data-cat]').forEach(m=>{const k=CATS.find(q=>q.id===m.dataset.cat);const x=m.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,32,32);x.drawImage(catSprite(k,'sit0'),0,0);drawAcc(x,k.id,'sit0',0,0);});
   const hearts=[];let last=performance.now(),acc=0,tick=0;const room=S.cafe.room||'main',sea=season();
   if(NB.room!==room){NB.room=room;NB.in={};NB.shakes=0;}const hasWheel=room==='nekobeya'&&S.cafe.own.hoiiru;
   const clip=room==='main'?[11,11,38,32]:room==='niwa'||room==='okujou'?[0,0,CW,CH]:null;
   cv.onclick=e=>{ensureAudio();const b=cv.getBoundingClientRect(),px=(e.clientX-b.left)/css,py=(e.clientY-b.top)/css;
     if(hasWheel&&Math.hypot(px-WX,py-WY)<WR+4){const busy=CATS.some(k=>S.cafe.cats[k.id]&&cafeRT(k.id).state==='wheel'),cand=CATS.filter(k=>S.cafe.cats[k.id]&&nbVisible(k.id)&&!['wheel','sleep'].includes(cafeRT(k.id).state));
-      if(busy){toast('🎡 Das Laufrad ist besetzt!');return;}if(!cand.length){toast(Object.keys(NB.in).length?'Gerade hat keine Katze Lust':'Ruf erst die Katzen mit dem Futtersack 🛍️');return;}
+      if(busy){toast('🎡 Das Laufrad ist besetzt!');return;}if(!cand.length){toast('Gerade ist keine Katze hier – ruf sie mit dem Futtersack 🛍️');return;}
       const k=rand(cand),r=cafeRT(k.id);r.state='walk';r.goWheel=true;r.tx=WX;r.dir=r.tx>r.x?1:-1;r.y=WY+WR-1;speak('はしって');toast('🎡 はしって！ (hashitte) = Lauf!');return;}
     const hit=CATS.filter(k=>S.cafe.cats[k.id]&&nbVisible(k.id)).map(k=>[k,cafeRT(k.id)]).filter(([k,r])=>px>r.x-14&&px<r.x+14&&py>r.y-28&&py<r.y+2).sort((a,b)=>b[1].y-a[1].y)[0];
     if(!hit)return;const [k,r]=hit,st=S.cafe.cats[k.id],now=Date.now();
@@ -1667,9 +1782,15 @@ function cafeStart(){
       ctx.save();ctx.beginPath();ctx.rect(...clip);ctx.clip();for(const p of PARTS){p.x+=p.vx*dt+(sea==='summer'?Math.sin(now/300+p.y)*.3:Math.sin(now/500+p.y)*.2);p.y+=p.vy*dt;p.life-=dt;ctx.globalAlpha=sea==='summer'?(Math.sin(now/200+p.x)>0?1:.3):1;ctx.fillStyle=p.col;ctx.fillRect(Math.round(p.x),Math.round(p.y),sea==='winter'?1:2,sea==='autumn'?2:1);}ctx.globalAlpha=1;ctx.restore();
       PARTS=PARTS.filter(p=>p.life>0&&p.y<clip[1]+clip[3]+2);}
     const list=CATS.filter(k=>S.cafe.cats[k.id]&&nbVisible(k.id)).map(k=>[k,cafeRT(k.id),S.cafe.cats[k.id]]);
+    for(const [k,r] of list){if(!seenIn.has(k.id)){seenIn.add(k.id);const o=hOV(k.id);
+        if(room==='nekobeya'){r.x=14;r.y=128;NB.flap=.7;}else{r.x=o.dir>0?-10:CW+10;r.y=104+Math.random()*34;}
+        r.state='walk';r.goWheel=false;r.tx=30+Math.random()*80;r.dir=r.tx>r.x?1:-1;cafeSay(k.id,rand([['ただいま！','Bin da!'],['にゃー','Miau'],['きたよ','Hier bin ich']])[0],'',3);}
+      const o=OVR[k.id];if(o&&o.leaving>0&&r.state!=='leave'){r.state='leave';r.dir=o.leaveDir||1;}}
+    for(const id of [...seenIn])if(!list.some(([k])=>k.id===id))seenIn.delete(id);
     spinning=list.some(([k,r])=>r.state==='wheel');if(hasWheel){NB.wa+=dt*(spinning?7:.15);drawWheel(ctx,now,spinning);}
     for(const [k,r,st] of list){r.t-=dt;
-      if(r.state==='wheel'){r.x=WX;r.y=WY+WR-1;if(r.t<=0){r.state='sit';r.x=WX-34;r.y=134;r.t=3;cafeSay(k.id,'たのしかった！','Das war toll!',4);st.mood=Math.min(100,st.mood+8);save();}}
+      if(r.state==='leave'){r.x+=r.dir*26*dt;}
+      else if(r.state==='wheel'){r.x=WX;r.y=WY+WR-1;if(r.t<=0){r.state='sit';r.x=WX-34;r.y=134;r.t=3;cafeSay(k.id,'たのしかった！','Das war toll!',4);st.mood=Math.min(100,st.mood+8);save();}}
       else if(r.state==='walk'){const sp=r.goWheel?22:14;r.x+=r.dir*sp*dt;if((r.dir>0&&r.x>=r.tx)||(r.dir<0&&r.x<=r.tx)){
         if(r.goWheel&&hasWheel&&!list.some(([q,rr])=>rr!==r&&rr.state==='wheel')){r.goWheel=false;r.state='wheel';r.t=7+Math.random()*6;r.dir=Math.random()<.5?1:-1;cafeSay(k.id,'はしる！','Ich renne!',3);cafeWishAct(k.id,'wheel');}
         else{r.goWheel=false;r.state='sit';r.t=2+Math.random()*4;}}}
@@ -1683,7 +1804,7 @@ function cafeStart(){
     for(const [k,r] of list){
       let pose,oy=0,flip=r.state==='walk'&&r.dir<0;
       if(r.state==='wheel'){pose='walk'+(Math.floor(now/90)%2);flip=r.dir<0;}
-      else if(r.state==='walk')pose='walk'+(tick%2);else if(r.state==='sleep'||r.state==='lie')pose='loaf'+(Math.floor(tick/6)%2);else if(r.state==='happy')pose='blink0';
+      else if(r.state==='walk'||r.state==='leave'){pose='walk'+(tick%2);flip=r.dir<0;}else if(r.state==='sleep'||r.state==='lie')pose='loaf'+(Math.floor(tick/6)%2);else if(r.state==='happy')pose='blink0';
       else if(r.state==='jump'){pose='sit0';oy=-Math.abs(Math.sin(r.t*6))*10;}else if(r.state==='spin'){pose='walk'+(tick%2);flip=Math.floor(r.t*8)%2===0;}
       else pose=(tick%28===0?'blink0':'sit'+(Math.floor(tick/5)%2));
       if((r.state==='jump'||r.state==='spin'||r.state==='lie')&&r.t<=0){r.state='sit';r.t=2;}
@@ -1995,32 +2116,32 @@ function setupPad(ex){
   c.onpointermove=e=>{if(!cur)return;e.preventDefault();cur.push(pos(e));draw();};
   c.onpointerup=c.onpointercancel=()=>{cur=null;};
 }
-function scoreDrawing(ch,strokes){
-  // Prüft die Form – Position und Größe im Feld sind egal. Probiert zusätzlich eine unverzerrte Skalierung
-  // und kleine Verschiebungen aus und nimmt das beste Ergebnis.
-  const N=100,mk=()=>{const c=document.createElement('canvas');c.width=c.height=N;return c.getContext('2d',{willReadFrequently:true});};
-  const g=mk(),gd=mk(),u=mk();drawGlyph(g,ch,N,'#000',0);drawGlyph(gd,ch,N,'#000',7);
-  const gD=g.getImageData(0,0,N,N).data,gdD=gd.getImageData(0,0,N,N).data;
-  let gx0=N,gy0=N,gx1=0,gy1=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(gD[(y*N+x)*4+3]>100){if(x<gx0)gx0=x;if(x>gx1)gx1=x;if(y<gy0)gy0=y;if(y>gy1)gy1=y;}
+function dtrans(mask,N){const INF=1e9,d=new Float32Array(N*N);for(let i=0;i<N*N;i++)d[i]=mask[i]?0:INF;
+  const a=1,b=1.4142;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;let v=d[i];if(x>0)v=Math.min(v,d[i-1]+a);if(y>0){v=Math.min(v,d[i-N]+a);if(x>0)v=Math.min(v,d[i-N-1]+b);if(x<N-1)v=Math.min(v,d[i-N+1]+b);}d[i]=v;}
+  for(let y=N-1;y>=0;y--)for(let x=N-1;x>=0;x--){const i=y*N+x;let v=d[i];if(x<N-1)v=Math.min(v,d[i+1]+a);if(y<N-1){v=Math.min(v,d[i+N]+a);if(x<N-1)v=Math.min(v,d[i+N+1]+b);if(x>0)v=Math.min(v,d[i+N-1]+b);}d[i]=v;}
+  return d;}
+function scoreDrawing(ch,strokes,P){
+  // Formvergleich über Abstände: verzeiht verschobene oder leicht anders geschwungene Striche
+  P=P||{p:0.055,r:0.04,pf:0.2,rf:0.12,sum:0.07};const N=64,mk=()=>{const c=document.createElement('canvas');c.width=c.height=N;return c.getContext('2d',{willReadFrequently:true});};
+  const g=mk(),u=mk();drawGlyph(g,ch,N,'#000',0);const gD=g.getImageData(0,0,N,N).data,G=new Uint8Array(N*N);
+  let gx0=N,gy0=N,gx1=0,gy1=0,gn=0;for(let i=0;i<N*N;i++)if(gD[i*4+3]>110){G[i]=1;gn++;const x=i%N,y=(i/N)|0;if(x<gx0)gx0=x;if(x>gx1)gx1=x;if(y<gy0)gy0=y;if(y>gy1)gy1=y;}
+  const DG=dtrans(G,N);
   const pts=strokes.flat();let ux0=1,uy0=1,ux1=0,uy1=0;for(const p of pts){ux0=Math.min(ux0,p.x);ux1=Math.max(ux1,p.x);uy0=Math.min(uy0,p.y);uy1=Math.max(uy1,p.y);}
-  const uw=(ux1-ux0)*N,uh=(uy1-uy0)*N,gw=gx1-gx0,gh=gy1-gy0;let sx=uw>4?gw/uw:0,sy=uh>4?gh/uh:0;if(!sx)sx=sy||1;if(!sy)sy=sx;
-  const G=5,su=Math.sqrt(sx*sy);
-  const run=(SX,SY,dx,dy)=>{
-    const cx=(ux0+ux1)/2*N,cy=(uy0+uy1)/2*N,gcx=(gx0+gx1)/2+dx,gcy=(gy0+gy1)/2+dy,mx=p=>gcx+(p.x*N-cx)*SX,my=p=>gcy+(p.y*N-cy)*SY;
-    u.clearRect(0,0,N,N);u.strokeStyle='#000';u.lineWidth=8;u.lineCap='round';u.lineJoin='round';
+  const uw=(ux1-ux0)*N,uh=(uy1-uy0)*N,gw=gx1-gx0+1,gh=gy1-gy0+1;let sx=uw>3?gw/uw:0,sy=uh>3?gh/uh:0;if(!sx)sx=sy||1;if(!sy)sy=sx;const su=Math.sqrt(sx*sy),S=Math.max(gw,gh);
+  const run=(SX,SY,dx,dy)=>{const cx=(ux0+ux1)/2*N,cy=(uy0+uy1)/2*N,gcx=(gx0+gx1+1)/2+dx,gcy=(gy0+gy1+1)/2+dy,mx=p=>gcx+(p.x*N-cx)*SX,my=p=>gcy+(p.y*N-cy)*SY;
+    u.clearRect(0,0,N,N);u.strokeStyle='#000';u.lineWidth=P.lw||4;u.lineCap='round';u.lineJoin='round';
     for(const s of strokes){u.beginPath();s.forEach((p,i)=>i?u.lineTo(mx(p),my(p)):u.moveTo(mx(p),my(p)));if(s.length===1)u.lineTo(mx(s[0])+0.1,my(s[0]));u.stroke();}
-    const uD=u.getImageData(0,0,N,N).data;let core=0,hit=0,ink=0,inside=0;const cg=new Array(G*G).fill(0),cu=new Array(G*G).fill(0);
-    for(let i=3;i<uD.length;i+=4){const gc=gD[i]>100,ui=uD[i]>100,px=((i-3)/4)%N,py=Math.floor((i-3)/4/N),cell=Math.min(G-1,Math.floor((py-gy0)/(gh+1)*G))*G+Math.min(G-1,Math.floor((px-gx0)/(gw+1)*G));
-      if(gc){core++;if(ui)hit++;if(cell>=0)cg[cell]++;}if(ui){ink++;if(gdD[i]>60)inside++;if(cell>=0&&px>=gx0&&py>=gy0)cu[cell]++;}}
-    let same=0,tot=0;for(let k=0;k<G*G;k++){const a=cg[k]>4,b=cu[k]>4;if(a||b){tot++;if(a&&b)same++;}}
-    const cov=core?hit/core:0,prec=ink?inside/ink:0,ratio=core?ink/core:9,grid=tot?same/tot:0;
-    return{cov,prec,ratio,grid,ok:cov>=0.5&&prec>=0.76&&ratio<=2.7&&grid>=0.78,sc:cov+prec+grid};
-  };
-  let best=null;
-  for(const [SX,SY] of [[sx,sy],[su,su]])for(const [dx,dy] of [[0,0],[-3,0],[3,0],[0,-3],[0,3]]){
-    const r=run(SX,SY,dx,dy);if(!best||(r.ok&&!best.ok)||(r.ok===best.ok&&r.sc>best.sc))best=r;}
-  return best;
-}
+    const uD=u.getImageData(0,0,N,N).data,U=new Uint8Array(N*N);let un=0;for(let i=0;i<N*N;i++)if(uD[i*4+3]>110){U[i]=1;un++;}
+    if(!un)return{ok:false,sc:-9,cov:0,prec:0};const DU=dtrans(U,N);
+    let ps=0,pf=0;for(let i=0;i<N*N;i++)if(U[i]){ps+=DG[i];if(DG[i]>S*.12)pf++;}
+    let rs=0,rf=0;for(let i=0;i<N*N;i++)if(G[i]){rs+=DU[i];if(DU[i]>S*.14)rf++;}
+    const p=ps/un/S,r=rs/gn/S,pfr=pf/un,rfr=rf/gn;
+    const ok=p<=(P.p||0.035)&&r<=(P.r||0.05)&&pfr<=(P.pf||0.12)&&rfr<=(P.rf||0.15)&&(p+r)<=(P.sum||1);
+    return{ok,sc:-(p+r),p,r,pfr,rfr,cov:1-rfr,prec:1-pfr};};
+  let best=null;for(const [SX,SY] of [[sx,sy],[su,su]])for(const [dx,dy] of [[0,0],[-2,0],[2,0],[0,-2],[0,2]]){const r=run(SX,SY,dx,dy);if(!best||(r.ok&&!best.ok)||(r.ok===best.ok&&r.sc>best.sc))best=r;}
+  return best;}
+
 function answer(ok,extra){
   const ex=SESS.ex;if(ex.result)return;
   const id=ex.id,p=S.items[id],now=Date.now(),before=levelInfo().level,wasDue=p.box>=1&&p.due<=now;ex.prev={box:p.box,due:p.due};
@@ -2037,18 +2158,18 @@ function answer(ok,extra){
 }
 function finishSession(complete){
   flushTime();const before=levelInfo().level;
-  if(complete){day(dk()).sessions++;S.stats.sessions++;S.xp+=50;SESS.xp+=50;S.ninjaTokens=(S.ninjaTokens||0)+3;earn(50);cafeInit();cafeBoost(12);}
+  if(complete){const w=SESS.short?0.5:1;day(dk()).sessions+=w;S.stats.sessions=(S.stats.sessions||0)+w;S.xp+=50*w;SESS.xp+=50*w;S.ninjaTokens=(S.ninjaTokens||0)+3*w;earn(50*w);cafeInit();cafeBoost(12*w);}
   save();SESS.done={complete};renderSession();
   if(complete){sfx('lvl');if(levelInfo().level>before)setTimeout(()=>toast('🎉 Level '+levelInfo().level+'!'),600);}
 }
 function summaryHTML(){
   const s=SESS,c=s.done.complete,tot=s.right+s.wrong,acc=tot?Math.round(s.right/tot*100):0,d=S.days[dk()]||{sessions:0};
   return `<div class="sess"><div class="sum"><div class="daruma pop">${darumaSVG(hiraDone())}</div>
-  <h2 class="jp">${c?'おつかれさま！':'またね！'}</h2><div class="muted">${c?'Gut gemacht – Session geschafft!':'Session beendet. Bis gleich!'}</div>
+  <h2 class="jp">${c?'おつかれさま！':'またね！'}</h2><div class="muted">${c?(s.short?'Kurz-Session geschafft – zählt als halbe Session!':'Gut gemacht – Session geschafft!'):'Session beendet. Bis gleich!'}</div>
   <div class="sgrid"><div class="stat"><div class="sv">+${s.xp}</div><div class="sl">XP</div></div><div class="stat"><div class="sv">${acc} %</div><div class="sl">Trefferquote (${s.right}/${tot})</div></div>
   <div class="stat"><div class="sv">${Math.round(s.elapsed/MIN)} Min.</div><div class="sl">gelernt</div></div><div class="stat"><div class="sv">🔥 ${s.best}</div><div class="sl">beste Kombo</div></div></div>
   ${s.learned.length?`<div class="muted small">Neu gelernt:</div><div class="chips">${s.learned.map(i=>`<span class="chip jp">${label(ITEMS[i])}</span>`).join('')}</div>`:''}
-  ${c?`<p class="small">${d.sessions>=(S.settings.goal||3)?`🎯 Tagesziel erreicht: ${S.settings.goal||3} Sessions!`:'Tagesziel: '+d.sessions+'/'+(S.settings.goal||3)+' Sessions'}</p>`:''}
+  ${c?`<p class="small">${d.sessions>=(S.settings.goal||3)?`🎯 Tagesziel erreicht: ${S.settings.goal||3} Sessions!`:'Tagesziel: '+fmtN(d.sessions)+'/'+(S.settings.goal||3)+' Sessions'}</p>`:''}
   </div><button class="primary shu" style="margin-top:0" data-act="home">Zurück ins Dojo</button></div>`;
 }
 
@@ -2279,6 +2400,7 @@ const TIPS=[['おはようございます！','Guten Morgen! (höflich)'],['い�
 // ---------- Spielstand ----------
 function advInit(){if(!S.adv)S.adv={area:'t0',x:7,y:6,dir:'u',party:[],box:[],items:{fuda:5,kusuri:3},badges:[],seen:{},caught:{},beat:{},center:'t0',intro:false,champ:false};const A=S.adv;A.beat=A.beat||{};A.items=A.items||{fuda:5,kusuri:3};return A;}
 let AV=null;
+window.addEventListener('pointerup',()=>{if(AV)AV.hold=null;});window.addEventListener('blur',()=>{if(AV)AV.hold=null;});
 function startAdv(){advInit();stopNinja();stopMem();stopSnake();closeModal();BT=null;view='adv';
   AV={raf:0,moving:null,hold:null,holdT:0,dlg:null,battle:null,anim:0};advRender();
   if(!S.adv.intro)advIntro();}
@@ -2288,8 +2410,9 @@ function advRender(){
   <div class="advpad"><div class="dpad2"><button data-dir="u" style="grid-area:u">▲</button><button data-dir="l" style="grid-area:l">◀</button><button data-dir="r" style="grid-area:r">▶</button><button data-dir="d" style="grid-area:d">▼</button></div>
   <div class="abtns"><button class="abtn" data-act="adva">A</button><small class="muted">A = sprechen / ansehen</small></div></div></div>`;
   advName();const c=$('#advc');const W=Math.min(innerWidth-16,520);c.style.width=W+'px';c.style.height=W+'px';const dpr=window.devicePixelRatio||1;c.width=Math.round(W*dpr);c.height=Math.round(W*dpr);
-  document.querySelectorAll('[data-dir]').forEach(b=>{const go=e=>{e.preventDefault();AV.hold=b.dataset.dir;advStep(AV.hold);AV.holdT=performance.now();};
-    b.onpointerdown=go;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{AV.hold=null;};});
+  AV.hold=null;AV.queued=null;AV.bg=null;
+  document.querySelectorAll('[data-dir]').forEach(b=>{const go=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}AV.hold=b.dataset.dir;AV.holdT=performance.now();if(AV.moving)AV.queued=b.dataset.dir;else advStep(AV.hold);};
+    b.onpointerdown=go;b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>{AV.hold=null;};});
   cancelAnimationFrame(AV.raf);AV.raf=requestAnimationFrame(advLoop);
   if(AV.dlg)advShowDlg();
 }
@@ -2306,7 +2429,7 @@ function advStep(dir){
   const t=tileAt(a,nx,ny);
   if('CGLdK'.includes(t))return advDoor(t,a);
   if(advBlocked(a,nx,ny)){advBump(a,nx,ny);return;}
-  AV.moving={fx:A.x,fy:A.y,t:0};A.x=nx;A.y=ny;
+  AV.moving={fx:A.x,fy:A.y,t0:performance.now()};A.x=nx;A.y=ny;
 }
 function advGo(id,x,y,dir){const A=S.adv;A.area=id;A.x=x;A.y=y;A.dir=dir;save();advName();const a=AREA[id];
   toast(a.kind==='town'?`${TOWNS[a.i].jp} · ${TOWNS[a.i].de}`:`Route ${a.i} · ${TOPIC[a.i].de}`);}
@@ -2393,21 +2516,24 @@ function advPerson(x2,px,py,dir,col,step,hair){const R=(c,x,y,w,h)=>{x2.fillStyl
 function advLoop(now){
   if(view!=='adv'||!AV)return;AV.anim++;const c=$('#advc');if(!c){return;}const x2=c.getContext('2d'),A=S.adv,a=AREA[A.area],sc=c.width/(15*TS),snow=a.kind==='town'?!!TOWNS[a.i].snow:a.i===8;
   x2.setTransform(sc,0,0,sc,0,0);x2.imageSmoothingEnabled=false;
-  for(let y=0;y<15;y++)for(let x=0;x<15;x++)advTile(x2,tileAt(a,x,y),x*TS,y*TS,a,snow);
+  // Hintergrund nur einmal pro Gebiet zeichnen (flüssiger)
+  if(!AV.bg||AV.bgId!==a.id){AV.bg=document.createElement('canvas');AV.bg.width=AV.bg.height=15*TS;const b2=AV.bg.getContext('2d');for(let y=0;y<15;y++)for(let x=0;x<15;x++)advTile(b2,tileAt(a,x,y),x*TS,y*TS,a,snow);AV.bgId=a.id;}
+  x2.drawImage(AV.bg,0,0);
+  for(let y=0;y<15;y++)for(let x=0;x<15;x++)if(tileAt(a,x,y)==='~')advTile(x2,'~',x*TS,y*TS,a,snow);
   if(a.trainers)for(const tr of a.trainers)advPerson(x2,tr.x*TS,tr.y*TS,'d',tr.col,0,'#5A3A24');
   if(a.grunt&&!A.beat[a.id+'g']&&a.gx!=null)advPerson(x2,a.gx*TS,a.gy*TS,'d','#2A2A3A',0,'#7A2A9A');
   for(let y=0;y<15;y++)for(let x=0;x<15;x++)if(tileAt(a,x,y)==='n')advPerson(x2,x*TS,y*TS,'d','#3A8DC1',0,'#8A5A36');
   let px=A.x*TS,py=A.y*TS,step=0;
-  if(AV.moving){AV.moving.t+=1/9;const t=Math.min(1,AV.moving.t);px=(AV.moving.fx+(A.x-AV.moving.fx)*t)*TS;py=(AV.moving.fy+(A.y-AV.moving.fy)*t)*TS;step=t<.5?1:0;
-    if(AV.moving.t>=1){AV.moving=null;advArrive();}}
-  else if(AV.hold&&!AV.dlg&&!AV.battle&&performance.now()-AV.holdT>140)advStep(AV.hold);
+  if(AV.moving){const t=Math.min(1,(performance.now()-AV.moving.t0)/115);px=(AV.moving.fx+(A.x-AV.moving.fx)*t)*TS;py=(AV.moving.fy+(A.y-AV.moving.fy)*t)*TS;step=t<.5?1:0;
+    if(t>=1){AV.moving=null;advArrive();if(!AV.battle&&!AV.dlg){const q=AV.queued||AV.hold;AV.queued=null;if(q)advStep(q);}}}
+  else if(AV.hold&&!AV.dlg&&!AV.battle)advStep(AV.hold);
   advPerson(x2,px,py,A.dir,'#D9442B',step,'#2A2232');
   if(tileAt(a,A.x,A.y)==='"'&&!AV.moving){x2.fillStyle=snow?'#BFD3E0':'#4E9A3A';x2.fillRect(px,py+11,16,5);}
   AV.raf=requestAnimationFrame(advLoop);
 }
 
 // ---------- Kampf ----------
-function advBattle(o){const A=S.adv;A.seen[o.team[0].fam*3+o.team[0].st]=true;AV.battle=Object.assign({foeI:0,combo:0,log:'',q:null,mode:'menu',busy:false,tok:Date.now()},o);
+function advBattle(o){AV.hold=null;AV.queued=null;const A=S.adv;A.seen[o.team[0].fam*3+o.team[0].st]=true;AV.battle=Object.assign({foeI:0,combo:0,log:'',q:null,mode:'menu',busy:false,tok:Date.now()},o);
   const B=AV.battle;B.log=o.wild?`Ein wildes <b class="jp">${monInfo(o.team[0]).jp}</b> erscheint!`:`<b class="jp">${o.name}</b> fordert dich heraus!`;sfx('swish');advBRender();}
 const advMe=()=>S.adv.party.find(m=>m.hp>0);
 function advHp(o,mine){const m=monInfo(o),mx=monMax(o),p=Math.max(0,o.hp/mx*100),c=p>50?'#2F8F5B':p>20?'#E0A526':'#C93A2B';
@@ -2517,11 +2643,130 @@ const ADV_ACT={
   advhelp:()=>modal(`<h3>❓ So funktioniert's</h3><p class="small">• <b>Laufen</b>: Pfeile gedrückt halten. <b>A</b>: sprechen, Schilder lesen, Türen öffnen.<br>• <b>Hohes Gras</b>: Dort tauchen wilde Schreibmon auf. Jede Route übt ein Thema (siehe Schild).<br>• <b>Angriff</b>: Beantworte die Frage richtig – falsch heißt, der Gegner trifft dich.<br>• <b>Fangen</b>: Items → おふだ, dann eine Frage richtig beantworten. Schwache Schreibmon sind leichter zu fangen.<br>• <b>Team</b>: bis zu 6 Schreibmon, der Rest kommt in die Box (im Rasthaus 休).<br>• <b>Typen</b>: 火 &gt; 木 &gt; 土 &gt; 水 &gt; 火. 風 ist neutral.<br>• <b>Rasthaus (休)</b>: heilt dein Team gratis, Laden für おふだ und くすり.<br>• <b>Dojo (道)</b>: Besiege den Meister für ein Siegel. Erst dann geht es weiter nach Norden.<br>• Entwicklung bei Level ${EVO[0]} und ${EVO[1]}.</p><button class="primary" data-act="close">OK</button>`)
 };
 
+// ---------- Grammatik-Lexikon (Grundregeln) ----------
+const J=t=>`<span class="jp">${t}</span>`;
+const LEX=[
+{id:'satzbau',t:'1. Satzbau – das Verb steht am Ende',body:`
+<p>Im Deutschen sagt man „Ich <b>esse</b> Brot“. Im Japanischen steht das Verb <b>immer ganz am Ende</b>:</p>
+<div class="lexex">${J('わたし は　パン を　たべます。')}<small>watashi wa pan o tabemasu · wörtlich: „Ich (Thema) Brot (Objekt) esse.“</small></div>
+<p><b>Grundmuster:</b> Wer/Was ＋ Partikel → Wen/Was ＋ Partikel → <b>Verb</b></p>
+<p><b>Partikeln</b> sind kleine Wörtchen wie は, を, に. Sie stehen immer <b>hinter</b> dem Wort, zu dem sie gehören – wie ein Etikett, das sagt, welche Rolle das Wort im Satz spielt. Deshalb ist die Reihenfolge der anderen Satzteile ziemlich frei, nur das Verb bleibt hinten.</p>
+<p><b>Ich/Du fällt oft weg:</b> Wenn klar ist, wer gemeint ist, lässt man es einfach weg: ${J('パン を たべます。')} = „(Ich) esse Brot.“</p>
+<p><b>Kein „der/die/das“, keine Mehrzahl:</b> ${J('ねこ')} heißt „Katze“, „die Katze“ oder „Katzen“ – je nach Zusammenhang.</p>`},
+{id:'desu',t:'2. です und ます – die höfliche Form',body:`
+<p>Am Anfang lernst du nur die <b>höfliche Form</b>. Damit liegst du nie falsch.</p>
+<table class="lext"><tr><th>Satzende</th><th>wofür</th><th>Beispiel</th></tr>
+<tr><td>${J('です')}</td><td>nach Nomen und Adjektiven („ist/bin/sind“)</td><td>${J('がくせい です')} – bin Student</td></tr>
+<tr><td>${J('〜ます')}</td><td>bei Verben</td><td>${J('たべます')} – esse</td></tr></table>
+<p><b>A は B です</b> = „A ist B“: ${J('わたし は にほんじん です。')} – Ich bin Japaner/in.</p>
+<p>Verneint: ${J('じゃありません')} statt です: ${J('わたし は せんせい じゃありません。')} – Ich bin kein Lehrer.</p>
+<p>Vergangenheit: ${J('でした')}: ${J('きのう は やすみ でした。')} – Gestern war frei.</p>`},
+{id:'partikel',t:'3. Partikeln – wann nehme ich welche?',body:`
+<p>Das Wichtigste der ganzen Grammatik. Frag dich bei jedem Wort: <b>Welche Rolle spielt es im Satz?</b></p>
+<table class="lext"><tr><th>Partikel</th><th>Rolle / Frage</th><th>Beispiel</th></tr>
+<tr><td>${J('は')} <small>(wa)</small></td><td><b>Thema</b>: „Was … betrifft“. Worüber wird gesprochen?</td><td>${J('わたし は がくせい です')}<br><small>Ich bin Student.</small></td></tr>
+<tr><td>${J('が')} <small>(ga)</small></td><td><b>Subjekt</b>, besonders bei: es gibt (ある/いる), mögen (すき), können (じょうず), und bei Fragewörtern als Subjekt</td><td>${J('ねこ が います')}<br><small>Da ist eine Katze.</small></td></tr>
+<tr><td>${J('を')} <small>(o)</small></td><td><b>Objekt</b>: Wen oder was mache ich? (essen, trinken, sehen, kaufen…)</td><td>${J('みず を のみます')}<br><small>Ich trinke Wasser.</small></td></tr>
+<tr><td>${J('に')} <small>(ni)</small></td><td><b>Ziel</b> (wohin?), <b>Zeitpunkt</b> (um wie viel Uhr?), <b>Ort, wo etwas ist</b>, Empfänger (wem?)</td><td>${J('がっこう に いきます')}<br>${J('しちじ に おきます')}</td></tr>
+<tr><td>${J('へ')} <small>(e)</small></td><td><b>Richtung</b> (wohin?) – fast wie に</td><td>${J('にほん へ いきます')}</td></tr>
+<tr><td>${J('で')} <small>(de)</small></td><td><b>Ort, wo etwas passiert</b> · <b>womit</b> (Mittel)</td><td>${J('いえ で たべます')}<br>${J('バス で いきます')}</td></tr>
+<tr><td>${J('と')} <small>(to)</small></td><td><b>und</b> (zwischen Nomen) · <b>mit</b> (jemandem)</td><td>${J('パン と たまご')}<br>${J('ともだち と いきます')}</td></tr>
+<tr><td>${J('の')} <small>(no)</small></td><td><b>von / Besitz</b>: A の B = B von A</td><td>${J('わたし の ほん')}<br><small>mein Buch</small></td></tr>
+<tr><td>${J('も')} <small>(mo)</small></td><td><b>auch</b> – ersetzt は/が/を</td><td>${J('わたし も がくせい です')}</td></tr>
+<tr><td>${J('か')} <small>(ka)</small></td><td><b>Frage</b> am Satzende</td><td>${J('がくせい です か')}</td></tr>
+<tr><td>${J('から')} / ${J('まで')}</td><td><b>von … bis</b> · から am Satzteil-Ende auch „weil“</td><td>${J('くじ から ごじ まで')}</td></tr>
+<tr><td>${J('ね')} / ${J('よ')}</td><td>ね = „…, nicht wahr?“ · よ = „…, glaub mir!“</td><td>${J('おいしい です ね')}</td></tr></table>
+<div class="lexbox"><b>に oder で?</b> Wo etwas <b>ist</b> oder wohin man <b>geht</b> → ${J('に')}. Wo etwas <b>passiert</b> (essen, lernen, arbeiten) → ${J('で')}.<br>${J('こうえん に いぬ が います')} (Im Park ist ein Hund) · ${J('こうえん で あそびます')} (Im Park spielen)</div>
+<div class="lexbox"><b>は oder が?</b> Faustregel für den Anfang: Normalerweise ${J('は')} für „worüber ich rede“. ${J('が')} bei <b>ある/いる</b> (es gibt), bei <b>すき/きらい/じょうず/わかる</b> und nach Fragewörtern: ${J('だれ が きましたか')} (Wer ist gekommen?).</div>
+<div class="lexbox"><b>Kein Partikel</b> nach Zeitangaben wie ${J('きょう, あした, きのう, まいにち, いま')}: ${J('あした いきます')} (nicht あした に).</div>`},
+{id:'frage',t:'4. Fragen stellen',body:`
+<p>Ganz einfach: <b>Satz ＋ か</b>. Die Wortstellung bleibt gleich!</p>
+<div class="lexex">${J('がくせい です。')} → ${J('がくせい です か。')}<small>Du bist Student. → Bist du Student?</small></div>
+<p>Mit Fragewort: Das Fragewort steht genau <b>dort, wo später die Antwort steht</b>.</p>
+<div class="lexex">${J('これ は なん です か。')} → ${J('これ は ほん です。')}<small>Was ist das? → Das ist ein Buch.</small></div>
+<table class="lext"><tr><th>Fragewort</th><th>Bedeutung</th></tr>
+<tr><td>${J('なに / なん')}</td><td>was (なん vor です, Zählwörtern)</td></tr><tr><td>${J('だれ')}</td><td>wer</td></tr><tr><td>${J('どこ')}</td><td>wo</td></tr><tr><td>${J('いつ')}</td><td>wann</td></tr><tr><td>${J('いくら')}</td><td>wie viel (Preis)</td></tr><tr><td>${J('いくつ')}</td><td>wie viele / wie alt</td></tr><tr><td>${J('どうして')}</td><td>warum</td></tr><tr><td>${J('どう')}</td><td>wie</td></tr><tr><td>${J('どれ / どの〜')}</td><td>welches / welcher …</td></tr></table>
+<p>Antworten: ${J('はい')} = ja · ${J('いいえ')} = nein.</p>`},
+{id:'verben',t:'5. Verben – die ます-Formen',body:`
+<p>Jedes Verb steht im Wörterbuch in der Grundform (z. B. ${J('たべる')}). Für höfliche Sätze baust du daraus den <b>ます-Stamm</b>:</p>
+<table class="lext"><tr><th>Gruppe</th><th>Regel</th><th>Beispiel</th></tr>
+<tr><td><b>る-Verben</b></td><td>る weg, ます dran</td><td>${J('たべる → たべます')} · ${J('みる → みます')}</td></tr>
+<tr><td><b>う-Verben</b></td><td>letzten Laut von u- nach i-Reihe, ます dran</td><td>${J('のむ → のみます')} · ${J('いく → いきます')} · ${J('かう → かいます')}</td></tr>
+<tr><td><b>unregelmäßig</b></td><td>nur zwei!</td><td>${J('する → します')} · ${J('くる → きます')}</td></tr></table>
+<p>Aus dem Stamm (z. B. ${J('たべ')}) werden alle Formen:</p>
+<table class="lext"><tr><th>Form</th><th>Bedeutung</th><th>Beispiel</th></tr>
+<tr><td>${J('〜ます')}</td><td>Gegenwart/Zukunft</td><td>${J('たべます')} – esse</td></tr>
+<tr><td>${J('〜ません')}</td><td>nicht</td><td>${J('たべません')} – esse nicht</td></tr>
+<tr><td>${J('〜ました')}</td><td>Vergangenheit</td><td>${J('たべました')} – habe gegessen</td></tr>
+<tr><td>${J('〜ませんでした')}</td><td>nicht (Vergangenheit)</td><td>${J('たべませんでした')}</td></tr>
+<tr><td>${J('〜ましょう')}</td><td>Lass uns …!</td><td>${J('たべましょう')}</td></tr>
+<tr><td>${J('〜ませんか')}</td><td>Wollen wir nicht …?</td><td>${J('たべませんか')}</td></tr>
+<tr><td>${J('〜たいです')}</td><td>Ich möchte …</td><td>${J('たべたいです')}</td></tr></table>
+<p><b>Es gibt Zeitformen nur für „jetzt/später“ und „vorbei“.</b> ${J('あした たべます')} = Ich esse morgen.</p>`},
+{id:'teform',t:'6. Die て-Form (bitten, gerade tun, dürfen)',body:`
+<p>Die て-Form ist ein „Verbindungsstück“. Damit baust du:</p>
+<table class="lext"><tr><th>Muster</th><th>Bedeutung</th><th>Beispiel</th></tr>
+<tr><td>${J('〜て ください')}</td><td>Bitte …</td><td>${J('みて ください')} – Bitte schau.</td></tr>
+<tr><td>${J('〜て います')}</td><td>gerade dabei sein</td><td>${J('たべて います')} – esse gerade</td></tr>
+<tr><td>${J('〜ても いいですか')}</td><td>Darf ich …?</td><td>${J('はいっても いいですか')}</td></tr>
+<tr><td>${J('〜ては いけません')}</td><td>Man darf nicht …</td><td>${J('すっては いけません')}</td></tr></table>
+<p><b>So bildest du sie:</b></p>
+<table class="lext"><tr><th>Endung</th><th>て-Form</th><th>Beispiel</th></tr>
+<tr><td>る-Verben</td><td>る → て</td><td>${J('たべる → たべて')}</td></tr>
+<tr><td>う・つ・る</td><td>→ って</td><td>${J('かう → かって')} · ${J('まつ → まって')}</td></tr>
+<tr><td>む・ぶ・ぬ</td><td>→ んで</td><td>${J('のむ → のんで')} · ${J('あそぶ → あそんで')}</td></tr>
+<tr><td>く / ぐ</td><td>→ いて / いで</td><td>${J('かく → かいて')} · ${J('およぐ → およいで')}</td></tr>
+<tr><td>す</td><td>→ して</td><td>${J('はなす → はなして')}</td></tr>
+<tr><td>Ausnahmen</td><td></td><td>${J('いく → いって')} · ${J('する → して')} · ${J('くる → きて')}</td></tr></table>`},
+{id:'adj',t:'7. Adjektive – い und な',body:`
+<p>Es gibt zwei Sorten. Beide stehen <b>vor</b> dem Nomen oder vor です.</p>
+<table class="lext"><tr><th></th><th>い-Adjektiv (${J('たかい')})</th><th>な-Adjektiv (${J('しずか')})</th></tr>
+<tr><td>vor Nomen</td><td>${J('たかい ほん')}</td><td>${J('しずか な まち')}</td></tr>
+<tr><td>ist</td><td>${J('たかい です')}</td><td>${J('しずか です')}</td></tr>
+<tr><td>ist nicht</td><td>${J('たかくない です')}</td><td>${J('しずか じゃありません')}</td></tr>
+<tr><td>war</td><td>${J('たかかった です')}</td><td>${J('しずか でした')}</td></tr></table>
+<div class="lexbox"><b>Ausnahme:</b> ${J('いい')} (gut) → ${J('よくない')} · ${J('よかった')}.<br><b>Achtung:</b> ${J('きれい')} und ${J('きらい')} enden auf い, sind aber な-Adjektive!</div>`},
+{id:'kosoado',t:'8. これ・それ・あれ – hier, da, dort',body:`
+<p>Die Anfänge sagen, <b>wo</b> etwas ist: ${J('こ')} = bei mir · ${J('そ')} = bei dir · ${J('あ')} = weit weg · ${J('ど')} = Frage.</p>
+<table class="lext"><tr><th></th><th>こ</th><th>そ</th><th>あ</th><th>ど</th></tr>
+<tr><td>Ding</td><td>${J('これ')}</td><td>${J('それ')}</td><td>${J('あれ')}</td><td>${J('どれ')}</td></tr>
+<tr><td>+ Nomen</td><td>${J('この')}</td><td>${J('その')}</td><td>${J('あの')}</td><td>${J('どの')}</td></tr>
+<tr><td>Ort</td><td>${J('ここ')}</td><td>${J('そこ')}</td><td>${J('あそこ')}</td><td>${J('どこ')}</td></tr></table>
+<p>${J('これ は ほん です')} – Das ist ein Buch. · ${J('この ほん は たかい です')} – Dieses Buch ist teuer. (この braucht immer ein Nomen dahinter!)</p>`},
+{id:'aru',t:'9. Es gibt – あります / います',body:`
+<p><b>Ort ＋ に ＋ Ding ＋ が ＋ あります</b> (für Dinge, Pflanzen)<br><b>Ort ＋ に ＋ Lebewesen ＋ が ＋ います</b> (für Menschen, Tiere)</p>
+<div class="lexex">${J('つくえ の うえ に ほん が あります。')}<small>Auf dem Tisch liegt ein Buch.</small></div>
+<div class="lexex">${J('へや に ねこ が います。')}<small>Im Zimmer ist eine Katze.</small></div>
+<p>Ortsangaben mit の: ${J('つくえ の うえ')} = oben auf dem Tisch · ${J('いえ の まえ')} = vor dem Haus · ${J('はこ の なか')} = in der Kiste.</p>`},
+{id:'zeit',t:'10. Zeit, Zahlen & Verbindungen',body:`
+<p><b>Uhrzeit:</b> Zahl ＋ ${J('じ')}: ${J('さんじ')} = 3 Uhr · ${J('はん')} = halb: ${J('さんじ はん')} = 3:30. Zeitpunkt mit ${J('に')}: ${J('しちじ に おきます')}.</p>
+<p><b>Ausnahmen:</b> ${J('よじ')} (4 Uhr), ${J('くじ')} (9 Uhr), ${J('しちじ')} (7 Uhr).</p>
+<p><b>Sätze verbinden:</b></p>
+<table class="lext"><tr><td>${J('〜から')}</td><td>weil</td><td>${J('さむい から まど を しめます')}</td></tr>
+<tr><td>${J('〜が')}</td><td>aber</td><td>${J('たかい です が おいしい です')}</td></tr>
+<tr><td>${J('A より B')}</td><td>B mehr als A</td><td>${J('いぬ より ねこ が すき です')}</td></tr>
+<tr><td>${J('そして / それから')}</td><td>und / und dann</td><td>am Satzanfang</td></tr>
+<tr><td>${J('でも')}</td><td>aber</td><td>am Satzanfang</td></tr></table>
+<p><b>Höflich ansprechen:</b> Name ＋ ${J('さん')} (nie für dich selbst!).</p>`}
+];
+const LEXMAP={'A は B です':'desu','じゃありません':'desu','〜か (Frage)':'frage','これ・それ・あれ':'kosoado','が + あります / います':'aru','Ort に Ding が あります':'aru','Fragewörter':'frage',
+ '〜ます (Gegenwart)':'verben','〜ません (nicht)':'verben','〜ました (Vergangenheit)':'verben','〜ませんでした':'verben','〜ましょう':'verben','〜ませんか':'verben','〜たいです':'verben',
+ '〜てください':'teform','〜ています':'teform','〜てもいいですか':'teform','〜てはいけません':'teform','い-Adjektive':'adj','〜くないです':'adj','〜かったです':'adj','な-Adjektive':'adj','〜が すきです':'adj',
+ '〜から (weil)':'zeit','〜が (aber)':'zeit','A より B':'zeit'};
+const lexFor=it=>LEXMAP[it.pt]||'partikel';
+const lexBtn=it=>`<button class="ghost lexbtn" data-act="lex" data-id="${lexFor(it)}">📘 Grundregel nachlesen</button>`;
+function openLex(id){modal(`<h3>📘 Grammatik-Lexikon</h3><p class="muted small">Die Grundregeln für N5. Tippe ein Kapitel an.</p>
+  ${LEX.map(s=>`<details class="lexd" ${s.id===id?'open':''} id="lex-${s.id}"><summary>${s.t}</summary><div class="lexb">${s.body}</div></details>`).join('')}
+  <button class="primary" style="margin-top:12px" data-act="close">Schließen</button>`);
+  if(id)setTimeout(()=>{const el=document.getElementById('lex-'+id);if(el)el.scrollIntoView({block:'start'});},60);}
+
 // ---------- Aktionen ----------
 const ACT={
   adventure:()=>{SESS=null;startAdv();},
   tab:b=>{ARC=false;BT=null;view=b.dataset.v;render();window.scrollTo(0,0);},
   start:()=>startSession(),
+  short:()=>startSession(null,true),
+  lex:b=>openLex(b.dataset.id),
   focus:b=>{if(b.dataset.v==='listen'&&!audioOK()){toast(S.settings.silent?'🔇 Schalte erst den Ton an':'⚠︎ Keine japanische Stimme gefunden');return;}startSession(b.dataset.v);},
   unit:b=>openUnit(b.dataset.id),
   item:b=>openItem(b.dataset.id),
@@ -2595,7 +2840,8 @@ const ACT={
   snake:()=>{SESS=null;startSnake(false);},
   ctab:b=>{cafeTab=b.dataset.v;render();},
   cshake:()=>nbShake(),
-  croom:b=>{const r=ROOMM[b.dataset.id],c=S.cafe;if(c.rooms[r.id]){c.room=r.id;save();render();return;}
+  cview:b=>{S.cafe.view=b.dataset.v;save();render();},
+  croom:b=>{const r=ROOMM[b.dataset.id],c=S.cafe;if(c.rooms[r.id]){c.room=r.id;c.view='room';save();render();return;}
     modal(`<h3>🔒 <span class="jp">${r.jp}</span> · ${r.de}</h3><p class="muted">${r.ro} – ein neuer Raum für deine Katzen mit eigenen Möbeln.</p><p><b>${r.price} 円</b> · du hast ${S.yen||0} 円</p>
     <div class="row2"><button class="ghost" data-act="close">Abbrechen</button><button class="primary" style="margin-top:8px" data-act="cbuyroom" data-id="${r.id}">Kaufen</button></div>`);},
   cbuyroom:b=>{const r=ROOMM[b.dataset.id];if((S.yen||0)<r.price){toast(`Noch ${r.price-(S.yen||0)} 円 – weiterlernen! 📚`);return;}S.yen-=r.price;S.cafe.rooms[r.id]=true;S.cafe.room=r.id;save();closeModal();speak(r.jp);toast(`🎉 ${r.jp} (${r.ro}) = ${r.de} freigeschaltet!`);cafeTab='deco';render();},
@@ -2648,6 +2894,8 @@ const ACT={
 };
 function checkBuild(){const ex=SESS.ex,it=ITEMS[ex.id];if(ex.result)return;const w=ex.picked.map(i=>ex.tiles[i]).join('');answer(w===it.kana);}
 Object.assign(ACT,ADV_ACT);
+for(const key of ['cfeed','cplay','cbrush','ctrick','cdress']){const f=ACT[key];ACT[key]=b=>{const id=b.dataset.id,c=S.cafe;
+  if(c&&c.view!=='house'&&hLoc(id)!==c.room&&houseGo(id,c.room,true)){const k=CATS.find(q=>q.id===id);toast(`${k.name} kommt angelaufen 🐾`);}return f(b);};}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;ensureAudio();const f=ACT[b.dataset.act];if(f)f(b,e);});
 document.addEventListener('submit',e=>{e.preventDefault();
   if(e.target.dataset.form==='code'){const v=($('#codein').value||'').trim().toLowerCase();if(v&&v===(S.settings.gameCode||'').toLowerCase())openArcade();else if(v&&v===(S.settings.secretCode||'').toLowerCase())openAvatar();else{toast('Ungültiger Code');const i=$('#codein');if(i){i.value='';i.classList.remove('shake');void i.offsetWidth;i.classList.add('shake');}}return;}if(e.target.dataset.form==='type'&&SESS&&SESS.ex&&!SESS.ex.result){const v=$('#typein').value.trim().toLowerCase();if(!v)return;const it=ITEMS[SESS.ex.id];const ok=[it.romaji,...(ALT[it.romaji]||[])].includes(v);answer(ok,{val:v});}});
