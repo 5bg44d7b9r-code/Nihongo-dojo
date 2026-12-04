@@ -898,7 +898,7 @@ function profileHTML(){
    <button class="ghost" data-act="import">📥 Fortschritt wiederherstellen</button>
    <button class="ghost" data-act="treset">↩️ Heutigen Fortschritt zurücksetzen</button>
    <button class="ghost danger" data-act="reset">🔄 Gesamten Fortschritt zurücksetzen</button></div>
-  <p class="muted small" style="text-align:center">Nihongo Dojo · Version 7.3${hasVoice()?'':' · ⚠︎ Keine japanische Stimme gefunden'}</p>`;
+  <p class="muted small" style="text-align:center">Nihongo Dojo · Version 7.4${hasVoice()?'':' · ⚠︎ Keine japanische Stimme gefunden'}</p>`;
 }
 
 // ---------- Modals ----------
@@ -2496,7 +2496,7 @@ function advRender(){
   <div class="abtns"><div style="display:flex;gap:10px;align-items:flex-end"><button class="abtn bbtn" id="advbbtn" data-act="advb">B</button><button class="abtn" data-act="adva" style="margin-bottom:22px">A</button></div><small class="muted" style="max-width:190px">A = sprechen · B = zurück<br>B halten + laufen = rennen</small></div></div></div>`;
   advName();const c=$('#advc');const W=Math.min(innerWidth-16,520),H=Math.round(W*0.9);c.style.width=W+'px';c.style.height=H+'px';const dpr=window.devicePixelRatio||1;c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);
   AV.hold=null;AV.queued=null;AV.bg=null;
-  document.querySelectorAll('[data-dir]').forEach(b=>{const go=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}AV.hold=b.dataset.dir;AV.holdT=performance.now();if(AV.moving)AV.queued=b.dataset.dir;else advStep(AV.hold);};
+  document.querySelectorAll('[data-dir]').forEach(b=>{const go=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}AV.hold=b.dataset.dir;AV.holdT=performance.now();AV.turned=false;if(AV.moving)AV.queued=b.dataset.dir;else if(S.adv.dir!==b.dataset.dir&&!AV.dlg&&!AV.battle){S.adv.dir=b.dataset.dir;AV.turned=true;}else advStep(AV.hold);};
     b.onpointerdown=go;b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>{AV.hold=null;};});
   const bb=$('#advbbtn');if(bb){bb.onpointerdown=()=>{AV.run=true;};bb.onpointerup=bb.onpointercancel=bb.onpointerleave=()=>{AV.run=false;};}
   cancelAnimationFrame(AV.raf);AV.raf=requestAnimationFrame(advLoop);
@@ -2515,8 +2515,8 @@ function advStep(dir){
   if(nx<0||nx>14||ny<0||ny>14)return;
   const t=tileAt(a,nx,ny);
   if(a.kind!=='in'&&'CGLdK'.includes(t))return gbEnter(t,a,nx,ny);
-  if(advBlocked(a,nx,ny)){advBump(a,nx,ny);return;}
-  AV.moving={fx:A.x,fy:A.y,t0:performance.now(),d:AV.run&&a.kind!=='in'?68:115};AV.stepN=(AV.stepN||0)+1;A.x=nx;A.y=ny;
+  if(advBlocked(a,nx,ny)){if(performance.now()-(AV.bumpT||0)>350){AV.bumpT=performance.now();try{tone(90,0,.05,'square',.02);}catch(e){}}return;}
+  AV.moving={fx:A.x,fy:A.y,t0:performance.now(),d:AV.run&&a.kind!=='in'?95:170};AV.stepN=(AV.stepN||0)+1;A.x=nx;A.y=ny;
 }
 function advGo(id,x,y,dir){const A=S.adv;A.area=id;if(/^t\d$/.test(id)){A.visit=A.visit||{};A.visit[+id.slice(1)]=1;}A.x=x;A.y=y;A.dir=dir;save();advName();const a=getArea(id);
   if(a.kind==='town'&&[2,4,6,8].includes(a.i)&&A.party.length&&!A.beat['rival'+a.i]&&AV&&!AV.battle)setTimeout(()=>{if(AV&&!AV.battle&&!AV.dlg&&S.adv.area===id)advRival(a.i);},650);
@@ -2559,7 +2559,7 @@ function advShop(){const A=S.adv;modal(`<h3>🏪 Laden im Rasthaus</h3><p class=
   <button class="primary" data-act="close">Fertig</button>`);}
 function advLab(){const A=S.adv;
   if(!A.party.length)return advSay([['ハナ: ようこそ！','Hana: Willkommen in meinem Labor!'],['Hana','Such dir deinen ersten Partner aus. Pass gut auf ihn auf!']],()=>advStarter());
-  advSay([['ハナ: げんき？','Hana: Na, wie läuft deine Reise?'],['Hana',`Du hast ${A.badges.length} von 8 Siegeln und ${Object.keys(A.caught).length} von 150 Schreibmon. がんばって！`]]);}
+  advSay([['ハナ: げんき？','Hana: Na, wie läuft deine Reise?'],['Hana',`Du hast ${A.badges.length} von 8 Siegeln und ${Object.keys(A.caught).length} von 153 Schreibmon. がんばって！`]]);}
 function advStarter(){modal(`<h3>Dein erster Partner</h3><p class="muted small">Typen: 火 Feuer schlägt 木 Pflanze, 木 schlägt 土 Erde, 土 schlägt 水 Wasser, 水 schlägt 火.</p>
   <div class="grid g3" style="margin:12px 0">${['キツネ','カッパ','タヌキ'].map(n=>{const f=FAMIDX[n],m=MONF(f,0);return `<button class="kc" style="padding:12px 0" data-act="advstart" data-f="${f}"><span style="height:56px;display:flex;align-items:center;justify-content:center">${monIco(f*3,48)}</span><span class="jp" style="font-size:15px">${m.jp}</span><small>${ELEM[m.el].de} ${m.el}</small></button>`;}).join('')}</div>`);}
 function advIntro(){S.adv.intro=true;save();
@@ -2621,7 +2621,7 @@ function advLoop(now){
   // Hintergrund nur einmal pro Gebiet zeichnen (flüssiger)
   const th=advTheme(a);
   let px=A.x*TS,py=A.y*TS,step=0;
-  if(AV.moving){const t=Math.min(1,(performance.now()-AV.moving.t0)/(AV.moving.d||115));px=(AV.moving.fx+(A.x-AV.moving.fx)*t)*TS;py=(AV.moving.fy+(A.y-AV.moving.fy)*t)*TS;step=t<.6?((AV.stepN||0)%2?1:2):0;AV.moving.done=t>=1;}
+  if(AV.moving){const t=Math.min(1,(performance.now()-AV.moving.t0)/(AV.moving.d||170));px=(AV.moving.fx+(A.x-AV.moving.fx)*t)*TS;py=(AV.moving.fy+(A.y-AV.moving.fy)*t)*TS;step=t<.6?((AV.stepN||0)%2?1:2):0;AV.moving.done=t>=1;}
   const camX=a.kind==='in'?48:Math.max(0,Math.min(240-160,px+8-80)),camY=a.kind==='in'?40:Math.max(0,Math.min(240-144,py+8-72));
   x2.setTransform(sc,0,0,sc,-Math.round(camX)*sc,-Math.round(camY)*sc);
   if(!AV.bg||AV.bgId!==a.id){AV.bg=document.createElement('canvas');AV.bg.width=AV.bg.height=15*TS;const b2=AV.bg.getContext('2d');for(let y=0;y<15;y++)for(let x=0;x<15;x++)gbDrawTile(b2,a,x,y,th,0);if(ATLAS&&a.kind!=='in')aDrawBuildings(b2,a);AV.bgId=a.id;}
@@ -2636,8 +2636,8 @@ function advLoop(now){
   if(AV.tmpNpc&&a.kind!=='in')gbDrawChar(x2,AV.tmpNpc,AV.tmpNpc.x*TS,AV.tmpNpc.y*TS,AV.tmpNpc.dir,0);
   if(a.kind==='in')for(const n of a.npcs){const o=n.o||(n.role==='gym'?{kind:ARECT['g'+a.i]?'g'+a.i:'n2',cap:false,body:'3'}:gbNpc(n.x*7+a.i));gbDrawChar(x2,o,n.x*TS,n.y*TS+(n.onCounter?6:0),n.dir,0);}
   if(AV.moving){
-    if(AV.moving.done){AV.moving=null;advArrive();if(!AV.battle&&!AV.dlg){const q=AV.queued||AV.hold;AV.queued=null;if(q)advStep(q);}}}
-  else if(AV.hold&&!AV.dlg&&!AV.battle)advStep(AV.hold);
+    if(AV.moving.done){AV.moving=null;advArrive();if(!AV.battle&&!AV.dlg){const q=AV.queued||(AV.hold&&performance.now()-AV.holdT>230?AV.hold:null);AV.queued=null;if(q)advStep(q);}}}
+  else if(AV.hold&&!AV.dlg&&!AV.battle&&performance.now()-AV.holdT>(AV.turned?130:230))advStep(AV.hold);
   gbDrawChar(x2,GB_PLAYER,px,py,A.dir,step);
   if(tileAt(a,A.x,A.y)==='"'&&!AV.moving)x2.drawImage(AV.bg,A.x*TS,A.y*TS+9,16,7,A.x*TS,A.y*TS+9,16,7);
   const pul=(Math.sin(performance.now()/260)+1)/2;for(const f of advFinds(a)){const cx=f.x*16+8,cy=f.y*16+9;x2.fillStyle=`rgba(255,230,120,${.25+pul*.3})`;x2.beginPath();x2.arc(cx,cy,6+pul*2,0,7);x2.fill();
@@ -3143,8 +3143,8 @@ function advFind(a,f){const A=S.adv;sfx('swish');advSay([['✨ キラキラ…',
     if(ok){dmHit('find');const r=Math.random();let msg;if(r<.55){const y=40+Math.floor(Math.random()*9)*10;S.yen=(S.yen||0)+y;msg=`Du findest ${y} 円!`;}else if(r<.8){A.items.fuda++;msg='Du findest eine おふだ (Fang-Talisman)!';}else{A.items.kusuri++;msg='Du findest eine くすり (Medizin)!';}
       save();sfx('lvl');advSay([['みつけた！',msg+' (みつける = finden)']]);}
     else{save();advSay([['…','Das Zeichen zerfällt zu Staub. Morgen liegen neue Fundstücke auf den Routen!']]);}}));}
-function advStarter(){const A=S.adv;if(A.starter!=null)return A.starter;for(const f of [0,1,2])if(A.caught[f*3])return f;return 0;}
-function advRival(i){const A=S.adv,k=[2,4,6,8].indexOf(i)+1,ps=advStarter(),rf=[0,1,2].find(f=>f!==ps&&ELEM[FAM[f][4]].beats===FAM[ps][4])??(ps+1)%3,lv=[10,19,27,35][k-1];
+function advStarterFam(){const A=S.adv;if(A.starter!=null)return A.starter;for(const f of [0,1,2])if(A.caught[f*3])return f;return 0;}
+function advRival(i){const A=S.adv,k=[2,4,6,8].indexOf(i)+1,ps=advStarterFam(),rf=[0,1,2].find(f=>f!==ps&&ELEM[FAM[f][4]].beats===FAM[ps][4])??(ps+1)%3,lv=[10,19,27,35][k-1];
   const team=['トリ','ウサギ','オオカミ','ヘビ'].slice(0,k).map((n,j)=>mkMon(FAMIDX[n],lv-k+j)).concat([mkMon(rf,lv+2)]);
   const intro=k===1?[['？？？','Hey, warte mal!'],['レン','Ich bin Ren (レン), Hanas Freund. Hana hat mir auch ein Schreibmon gegeben. Mal sehen, wer mehr gelernt hat!']]:[['レン','Da bist du ja wieder! Ich habe jeden Tag Kana geübt – mein Team ist viel stärker geworden!']];
   const D={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]},OPP={u:'d',d:'u',l:'r',r:'l'},ar=getArea(A.area);let rp=null;
