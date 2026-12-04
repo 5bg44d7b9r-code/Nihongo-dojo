@@ -272,7 +272,13 @@ input[type=range]{width:100%;accent-color:var(--shu)}
 .pbg .bgl{position:absolute;inset:0;background-size:100% 100%;image-rendering:pixelated;z-index:0}
 .pbg .btfoe,.pbg .btme{position:static}.pbg .btplat{display:none}
 .pbg .btfoe .bthp{position:absolute;top:10px;left:10px;z-index:2}.pbg .btme .bthp{position:absolute;bottom:10px;right:10px;z-index:2}
-.pbg #btfoe{position:absolute;left:calc(77% - 60px);top:calc(52% - 100px);z-index:1}.pbg #btme{position:absolute;left:calc(29% - 60px);top:calc(84% - 100px);z-index:1}
+.pbg #btfoe{position:absolute;left:77%;top:56%;margin:0;transform:translate(-50%,-100%);z-index:1;width:auto}.pbg #btme{position:absolute;left:24%;top:89%;margin:0;transform:translate(-50%,-100%);z-index:1;width:auto}
+.pbg .btemo img{animation:btidle 2s ease-in-out infinite;transform-origin:50% 100%}.pbg #btfoe .btemo img{animation-delay:-.9s}
+@keyframes btidle{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-3px) scaleY(1.035)}}
+.btmon.enter{animation:btenter .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes btenter{0%{opacity:0;scale:.15;filter:brightness(4) saturate(0)}45%{opacity:1;filter:brightness(2)}70%{scale:1.12}100%{scale:1;filter:none}}
+.btmon.dodge{animation:btdodge .55s}
+@keyframes btdodge{30%{translate:-22px -6px}60%{translate:-22px -6px}}
 .btpor{position:absolute;right:6px;top:30px;z-index:5;animation:porin 1.9s ease forwards;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
 @keyframes porin{0%{transform:translateX(120%)}18%{transform:translateX(0)}75%{transform:translateX(0);opacity:1}100%{transform:translateX(0);opacity:0}}
 .dlgpor{float:left;margin:-2px 10px 2px -2px;border-radius:6px;background:#F3E9D6}
@@ -898,7 +904,7 @@ function profileHTML(){
    <button class="ghost" data-act="import">📥 Fortschritt wiederherstellen</button>
    <button class="ghost" data-act="treset">↩️ Heutigen Fortschritt zurücksetzen</button>
    <button class="ghost danger" data-act="reset">🔄 Gesamten Fortschritt zurücksetzen</button></div>
-  <p class="muted small" style="text-align:center">Nihongo Dojo · Version 7.7${hasVoice()?'':' · ⚠︎ Keine japanische Stimme gefunden'}</p>`;
+  <p class="muted small" style="text-align:center">Nihongo Dojo · Version 7.8${hasVoice()?'':' · ⚠︎ Keine japanische Stimme gefunden'}</p>`;
 }
 
 // ---------- Modals ----------
@@ -3049,18 +3055,20 @@ function advBRender(){
   let ctl='';
   if(B.mode==='menu'&&!B.busy)ctl=`<div class="opts"><button class="opt" data-act="advwrite" style="grid-column:1/-1;background:#FFF4D6">✍️ Schreib-Attacke · doppelter Schaden</button><button class="opt" data-act="advatk">⚔️ Angriff</button><button class="opt" data-act="advswitch">🔄 Wechseln</button>
     <button class="opt" data-act="advitem">🎒 Items</button>${B.wild?`<button class="opt" data-act="advrun">🏃 Fliehen</button>`:`<button class="opt" disabled style="opacity:.4">🏃 –</button>`}</div>`;
-  else if((B.mode==='q'||B.mode==='catch')&&q&&!B.busy)ctl=`<div class="opts">${q.labels.map((l,i)=>`<button class="opt ${q.cls}" style="${String(l).length>8?'font-size:15px':''}" data-act="advans" data-i="${i}">${l}</button>`).join('')}</div>`;
+  else if((B.mode==='q'||B.mode==='catch'||B.mode==='def')&&q&&!B.busy)ctl=`<div class="opts">${q.labels.map((l,i)=>`<button class="opt ${q.cls}" style="${String(l).length>8?'font-size:15px':''}" data-act="advans" data-i="${i}">${l}</button>`).join('')}</div>`;
   else ctl='<div class="opts" style="visibility:hidden"><button class="opt">.</button></div>';
+  const mk=me?A.party.indexOf(me)+':'+me.fam+':'+me.st:'',fk=B.foeI+':'+(foe?foe.fam+':'+foe.st:''),meEnter=B._mk!==mk,foeEnter=B._fk!==fk;B._mk=mk;B._fk=fk;
   const cnt=B.wild?'':`<div class="small" style="text-align:center">${B.team.map((m,i)=>i<B.foeI?'⚫':'🔴').join(' ')}</div>`;
   app.innerHTML=`<div class="btv gbm" style="--g0:${GBP[0]};--g1:${GBP[1]};--g2:${GBP[2]};--g3:${GBP[3]}"><div class="stop"><div class="timer" style="font-size:15px;display:flex;align-items:center;gap:6px">${B.wild?'🌿 Wildes Schreibmon':`${porImg(B.name,28)||'⚔️'} ${B.name}`}</div><div class="combo ${B.combo>=3?'hot':''}">${B.combo>=2?'🔥'+B.combo:''}</div></div>
   <div class="btfield pxf gbf pbg ${B.fresh?'intro':''}"><div class="bgl" style="background-image:url(${btScene(getArea(A.area))});${A.mono?'filter:grayscale(1) contrast(1.1);':''}"></div>${B.fresh&&!B.wild?porImg(B.name,150,'btpor'):''}
-   <div class="btfoe">${advHp(foe,false)}<div class="btmon" id="btfoe">${monFace(foe)}</div></div>
-   <div class="btme"><div class="btmon me" id="btme">${me?monFace(me,true):''}</div>${me?advHp(me,true):''}</div><div id="btfx"></div></div>
-  ${cnt}<div class="btbox retro">${B.mode==='q'||B.mode==='catch'?`${q.hint} <span style="font-size:24px;margin-left:6px">${q.show}</span>`:B.log}</div>${ctl}</div>`;
+   <div class="btfoe">${advHp(foe,false)}<div class="btmon ${foeEnter?'enter':''}" id="btfoe">${monFace(foe)}</div></div>
+   <div class="btme"><div class="btmon me ${meEnter?'enter':''}" id="btme">${me?monFace(me,true):''}</div>${me?advHp(me,true):''}</div><div id="btfx"></div></div>
+  ${cnt}<div class="btbox retro">${B.mode==='def'?`<b style="color:#7A5BD6">🛡️ ${monInfo(foe).jp} greift an!</b> Wehre ab: ${q.hint} <span style="font-size:24px;margin-left:6px">${q.show}</span>`:B.mode==='q'||B.mode==='catch'?`${q.hint} <span style="font-size:24px;margin-left:6px">${q.show}</span>`:B.log}</div>${ctl}</div>`;
 }
 function advAsk(mode){const B=AV.battle;B.q=advQ(B.t||1);B.mode=mode;advBRender();}
 function advAnswer(i){const B=AV.battle,A=S.adv;if(!B||B.busy||!B.q)return;const q=B.q,ok=i===q.correct,tok=B.tok,me=advMe(),foe=B.team[B.foeI],mode=B.mode;B.busy=true;
   if(S.items[q.it.id])S.stats[ok?'right':'wrong']++;
+  if(mode==='def')return advDefend(ok);
   if(mode==='catch'){A.items.fuda--;
     if(!ok){B.combo=0;B.mode='menu';B.log=`✗ Daneben! Richtig: <b class="jp">${q.ans}</b>. Die おふだ ist verbrannt.`;sfx('bad');advBRender();return advFoeTurn(tok,.6);}
     const chance=Math.min(.95,.35+(1-foe.hp/monMax(foe))*.6)*(B.legend!=null?.45:1);B.mode='menu';
@@ -3072,15 +3080,19 @@ function advAnswer(i){const B=AV.battle,A=S.adv;if(!B||B.busy||!B.q)return;const
   if(ok){dmHit('q');B.combo++;const crit=B.combo>=3&&Math.random()<.4,e=effMul(monInfo(me).el,monInfo(foe).el),dmg=Math.max(3,Math.round(monAtk(me)*(0.88+Math.random()*.24)*e*(crit?1.5:1)));
     foe.hp-=dmg;B.log=`✓ <b class="jp">${q.ans}</b><br>${monInfo(me).jp} greift an! −${dmg}${e>1?' · <b>Sehr effektiv!</b>':e<1?' · nicht sehr effektiv…':''}${crit?' · <b>Volltreffer!</b>':''}`;
     sfx('ok');B.mode='menu';advBRender();btLunge('btme');advFx(monInfo(me).el,'btfoe');setTimeout(()=>btFx('btfoe','−'+dmg,crit?'#E0A526':'#fff'),380);if([3,5,10].includes(B.combo))buddy(B.combo);
-    setTimeout(()=>{if(!AV.battle||AV.battle.tok!==tok)return;if(foe.hp<=0)advFoeDown();else{B.busy=false;advAsk('q');}},1400);}
-  else{B.combo=0;B.log=`✗ Nicht ganz – richtig: <b class="jp">${q.ans}</b>`;sfx('bad');B.mode='menu';advBRender();advFoeTurn(tok,1);}
+    setTimeout(()=>{if(!AV.battle||AV.battle.tok!==tok)return;if(foe.hp<=0)advFoeDown();else{advFoeTurn(tok,1);}},1100);}
+  else{B.combo=0;B.log=`✗ Daneben! Richtig wäre: <b class="jp">${q.ans}</b>`;sfx('bad');B.mode='menu';advBRender();advFoeTurn(tok,1);}
   save();}
-function advFoeTurn(tok,mul){const B=AV.battle,me=advMe(),foe=B.team[B.foeI];
-  setTimeout(()=>{if(!AV.battle||AV.battle.tok!==tok)return;const e=effMul(monInfo(foe).el,monInfo(me).el),dmg=Math.max(2,Math.round((5+foe.lv*1.55+foe.st*3)*e*mul*(0.85+Math.random()*.3)));me.hp=Math.max(0,me.hp-dmg);
-    B.log+=`<br>${monInfo(foe).jp} greift an! −${dmg}`;advBRender();btLunge('btfoe');advFx(monInfo(foe).el,'btme');setTimeout(()=>btFx('btme','−'+dmg,'#FF8A7A'),380);save();
-    setTimeout(()=>{if(!AV.battle||AV.battle.tok!==tok)return;B.busy=false;
-      if(me.hp<=0){const nx=advMe();if(!nx)return advLose();B.log=`${monInfo(me).jp} kann nicht mehr! Los, <b class="jp">${monInfo(nx).jp}</b>!`;B.mode='menu';advBRender();}
-      else{B.mode='menu';advBRender();}},1500);},1100);}
+function advFoeTurn(tok,mul){const B=AV.battle;
+  setTimeout(()=>{if(!AV.battle||AV.battle.tok!==tok)return;const foe=B.team[B.foeI];if(!foe||foe.hp<=0)return;B.defMul=mul;B.q=advQ(B.t);B.mode='def';B.busy=false;advBRender();btLunge('btfoe');},1300);}
+function advDefend(ok){const B=AV.battle,tok=B.tok,me=advMe(),foe=B.team[B.foeI],q=B.q;B.busy=true;
+  if(ok){dmHit('q');B.log=`✓ <b class="jp">${q.ans}</b><br>🛡️ Abgewehrt! ${monInfo(me).jp} weicht der Attacke aus.`;sfx('ok');B.mode='menu';advBRender();const el=$('#btme');if(el){el.classList.remove('dodge');void el.offsetWidth;el.classList.add('dodge');}}
+  else{const e=effMul(monInfo(foe).el,monInfo(me).el),dmg=Math.max(2,Math.round((5+foe.lv*1.55+foe.st*3)*e*(B.defMul||1)*(0.85+Math.random()*.3)));me.hp=Math.max(0,me.hp-dmg);B.combo=0;
+    B.log=`✗ Richtig wäre: <b class="jp">${q.ans}</b><br>${monInfo(foe).jp} trifft! −${dmg}${e>1?' · Sehr effektiv!':''}`;sfx('bad');B.mode='menu';advBRender();advFx(monInfo(foe).el,'btme');setTimeout(()=>btFx('btme','−'+dmg,'#FF8A7A'),300);}
+  save();
+  setTimeout(()=>{if(!AV.battle||AV.battle.tok!==tok)return;B.busy=false;
+    if(me.hp<=0){const nx=advMe();if(!nx)return advLose();B.log=`${monInfo(me).jp} kann nicht mehr! Los, <b class="jp">${monInfo(nx).jp}</b>!`;}
+    else B.log=(B.log||'')+'<br><b>Du bist dran!</b>';B.mode='menu';advBRender();},1500);}
 function advFoeDown(){const B=AV.battle,A=S.adv,foe=B.team[B.foeI],me=advMe();const xp=Math.round(foe.lv*7*(B.wild?1:1.4));
   const lines=[`${monInfo(foe).jp} ist besiegt! ${monInfo(me).jp} bekommt ${xp} EP.`];me.xp+=xp;
   A.party.filter(m=>m!==me&&m.hp>0).forEach(m=>{m.xp+=Math.round(xp*.35);advLevel(m,lines);});advLevel(me,lines);
@@ -3197,7 +3209,7 @@ function advWriteGo(){const B=AV.battle,ex=AV.wex,A=S.adv;if(!B||!ex||B.busy)ret
   if(sc.ok){dmHit('write');B.combo++;const e=effMul(monInfo(me).el,monInfo(foe).el),dmg=Math.max(5,Math.round(monAtk(me)*2*(0.9+Math.random()*.2)*e));foe.hp-=dmg;
     B.log=`✍️ <b class="jp">${it.char}</b> (${it.romaji}) perfekt geschrieben!<br>${monInfo(me).jp} setzt die Schreib-Attacke ein! −${dmg} · <b>Doppelter Schaden!</b>${e>1?' · Sehr effektiv!':''}`;
     sfx('lvl');B.mode='menu';advBRender();btLunge('btme');advFx(monInfo(me).el,'btfoe');setTimeout(()=>btFx('btfoe','−'+dmg,'#E0A526'),380);
-    setTimeout(()=>{if(!AV.battle||AV.battle.tok!==tok)return;if(foe.hp<=0)advFoeDown();else{B.busy=false;advBRender();}},1500);}
+    setTimeout(()=>{if(!AV.battle||AV.battle.tok!==tok)return;if(foe.hp<=0)advFoeDown();else advFoeTurn(tok,1);},1300);}
   else{B.combo=0;B.log=`✍️ Nicht erkannt… So schreibt man <b class="jp" style="font-size:22px">${it.char}</b> (${it.romaji}).`;sfx('bad');B.mode='menu';advBRender();advFoeTurn(tok,1);}
   save();}
 const CAPN={red:'Rot',lila:'Lila',blue:'Blau',green:'Grün',pink:'Rosa',black:'Schwarz',gold:'Gold'};
