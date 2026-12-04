@@ -1,5 +1,5 @@
 // Nihongo Dojo – Offline-Speicher
-const CACHE = 'nihongo-dojo-v8-4';
+const CACHE = 'nihongo-dojo-v8-5';
 const FILES = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
