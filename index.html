@@ -2412,20 +2412,34 @@ const TOPIC=[null,
  {de:'Alles gemischt',f:it=>it.type!=='kana'||it.char.length===1},
  {de:'Alles gemischt',f:it=>it.type!=='kana'||it.char.length===1}];
 const TPOOL={};const topicPool=t=>TPOOL[t]||(TPOOL[t]=Object.values(ITEMS).filter(TOPIC[t].f));
-function advQ(t){
-  const it=weakPick(topicPool(t));let show,hint,opts,lab,cls='',ans;
-  if(it.type==='kana'){if(Math.random()<.6){hint='Wie liest man das?';show=`<span class="jp">${it.char}</span>`;opts=kanaOpts(it).map(i=>ITEMS[i]);lab=x=>x.romaji;}
+const QALL={};const qAll=k=>QALL[k]||(QALL[k]=Object.values(ITEMS).filter(it=>it.type===k));
+function advDiff(){const A=S.adv;return Math.min(8,((A&&A.badges)||[]).length);}
+function advPickItem(t){const A=S.adv;A.qh=A.qh||[];const D=advDiff(),seen=new Set(A.qh);let pool;
+  if(Math.random()<.3)pool=topicPool(t);else{const r=Math.random(),w=[['kana',.12],['vocab',.42],['kanji',.2],['gram',.26]];let k='vocab',acc=0;for(const [n,p] of w){acc+=p;if(r<acc){k=n;break;}}pool=qAll(k);}
+  let c=pool.filter(it=>!seen.has(it.id));if(!c.length)c=pool;
+  const it=Object.keys(S.items).length>30&&Math.random()<.4?weakPick(c):c[Math.floor(Math.random()*c.length)];A.qh.push(it.id);if(A.qh.length>120)A.qh.splice(0,A.qh.length-120);return it;}
+function advQ(t){const D=advDiff(),A=S.adv,R=Math.random();
+  // Lese- und Hörfragen (JLPT-Stil)
+  if(R<.07&&typeof HEAR!=='undefined'){const h=HEAR[Math.floor(Math.random()*HEAR.length)],o=shuffle(h.o.map((x,i)=>[x,i]));setTimeout(()=>{try{dlgPlay(h.l);}catch(e){}},500);
+    return{it:{id:'hear'},hint:'🎧 Hör zu!',show:`<div style="font-size:15px;margin-top:4px"><b class="jp">${h.q}</b><br><small class="muted">${h.qde}</small><br><button class="chip" data-act="advhear">🔊 nochmal hören</button></div>`,labels:o.map(x=>x[0]),correct:o.findIndex(x=>x[1]===h.a),cls:'jp',ans:h.o[h.a]+' – '+h.de,audio:h.l,long:1};}
+  if(R<.13&&typeof READ!=='undefined'){const r=READ[Math.floor(Math.random()*READ.length)],qq=r.q[Math.floor(Math.random()*r.q.length)],o=shuffle(qq[2].map((x,i)=>[x,i]));
+    return{it:{id:'read'},hint:'📖 Lies:',show:`<div class="jp" style="font-size:14px;line-height:1.5;text-align:left;max-height:30vh;overflow:auto;margin:4px 0">${r.txt}</div><b class="jp" style="font-size:15px">${qq[0]}</b> <small class="muted">${qq[1]}</small>`,labels:o.map(x=>x[0]),correct:o.findIndex(x=>x[1]===qq[3]),cls:'jp',ans:qq[2][qq[3]],long:1};}
+  const it=advPickItem(t);let show,hint,opts,lab,cls='',ans,audio=null;const r=Math.random();
+  if(it.type==='kana'){if(r<.5){hint='Wie liest man das?';show=`<span class="jp">${it.char}</span>`;opts=kanaOpts(it).map(i=>ITEMS[i]);lab=x=>x.romaji;}
     else{hint='Welches Zeichen?';show=`„${it.romaji}“`;opts=kanaOpts(it).map(i=>ITEMS[i]);lab=x=>x.char;cls='jp';}ans=`${it.char} = ${it.romaji}`;}
-  else if(it.type==='vocab'){const r=Math.random();
-    if(r<.5){hint='Was bedeutet das?';show=`<span class="jp">${it.kanji||it.kana}</span>${it.kanji?` <small class="jp muted">${it.kana}</small>`:''}`;opts=vocabOpts(it,false).map(i=>ITEMS[i]);lab=x=>x.de;cls='de';}
-    else if(r<.75||!it.emo){hint='Wie sagt man das?';show=it.de;opts=vocabOpts(it,false).map(i=>ITEMS[i]);lab=x=>x.kana;cls='jp';}
-    else{hint='Was ist das?';show=`<span style="font-size:34px">${it.emo}</span>`;opts=vocabOpts(it,false).map(i=>ITEMS[i]);lab=x=>x.kana;cls='jp';}
-    ans=`${it.kana}${it.kanji?' ('+it.kanji+')':''} = ${it.de}`;}
-  else if(it.type==='kanji'){if(Math.random()<.6){hint='Was bedeutet das Kanji?';show=`<span class="jp">${it.char}</span>`;opts=kanjiOpts(it,'kj2de').map(i=>ITEMS[i]);lab=x=>x.de;cls='de';}
-    else{hint='Wie liest man das?';show=`<span class="jp">${it.exKanji}</span>`;opts=kanjiOpts(it,'kjread').map(i=>ITEMS[i]);lab=x=>x.exKana;cls='jp';}ans=`${it.char} = ${it.de} · ${it.exKanji} (${it.exKana})`;}
-  else{hint='Was gehört in die Lücke?';show=`<span class="jp" style="font-size:20px">${it.toks.map((x,i)=>i===it.gap?'<b style="color:var(--shu)">＿</b>':x).join(' ')}</span><br><small class="muted" style="font-size:13px">${it.de}</small>`;
-    const right=it.toks[it.gap];const o=shuffle([right,...it.wrong]);return{it,show,hint,labels:o,correct:o.indexOf(right),cls:'jp',ans:`${it.toks.join(' ')} = ${it.de}`};}
-  return{it,show,hint,labels:opts.map(lab),correct:opts.indexOf(it),cls,ans};
+  else if(it.type==='vocab'){opts=vocabOpts(it,false).map(i=>ITEMS[i]);ans=`${it.kana}${it.kanji?' ('+it.kanji+')':''} = ${it.de}`;
+    if(r<.22){hint='🔊 Was hörst du?';audio=it.kana;setTimeout(()=>{try{speak(it.kana);}catch(e){}},350);show=`<button class="chip" data-act="advhear">🔊 nochmal</button>`;lab=x=>x.de;cls='de';}
+    else if(r<.42&&it.kanji&&D>=2){hint='Wie liest man das? (ohne Hilfe)';show=`<span class="jp">${it.kanji}</span>`;const pool=qAll('vocab').filter(x=>x.kanji&&x.id!==it.id&&x.kana!==it.kana);const same=pool.filter(x=>[...x.kanji].some(ch=>it.kanji.includes(ch)));opts=shuffle([it,...shuffle(same).slice(0,2),...shuffle(pool)].filter((x,i,a)=>a.findIndex(y=>y.kana===x.kana)===i).slice(0,4));if(!opts.includes(it))opts[0]=it;opts=shuffle(opts);lab=x=>x.kana;cls='jp';}
+    else if(r<.66){hint='Was bedeutet das?';show=`<span class="jp">${D>=3&&it.kanji?it.kanji:it.kana}</span>`;lab=x=>x.de;cls='de';}
+    else{hint='Wie sagt man das?';show=`<span style="font-size:20px">${it.de}</span>`;lab=x=>x.kana;cls='jp';}}
+  else if(it.type==='kanji'){if(r<.35){hint='Was bedeutet das Kanji?';show=`<span class="jp">${it.char}</span>`;opts=kanjiOpts(it,'kj2de').map(i=>ITEMS[i]);lab=x=>x.de;cls='de';}
+    else if(r<.7){hint='Wie liest man das?';show=`<span class="jp">${it.exKanji}</span>`;opts=kanjiOpts(it,'kjread').map(i=>ITEMS[i]);lab=x=>x.exKana;cls='jp';}
+    else{hint='Welches Kanji?';show=`<span style="font-size:20px">${it.de}</span>`;opts=kanjiOpts(it,'de2kj').map(i=>ITEMS[i]);lab=x=>x.char;cls='jp';}
+    ans=`${it.char} = ${it.de} · ${it.exKanji} (${it.exKana})`;}
+  else{if(r<.35){hint='Was bedeutet der Satz?';show=`<span class="jp" style="font-size:18px">${it.toks.join('')}</span>`;opts=gramOpts(it).map(i=>ITEMS[i]);lab=x=>x.de;cls='de';ans=`${it.toks.join(' ')} = ${it.de}`;}
+    else{hint='Was gehört in die Lücke?';show=`<span class="jp" style="font-size:20px">${it.toks.map((x,i)=>i===it.gap?'<b style="color:var(--shu)">＿</b>':x).join(' ')}</span><br><small class="muted" style="font-size:13px">${D>=4?'':it.de}</small>`;
+    const right=it.toks[it.gap];const o=shuffle([right,...it.wrong]);return{it,show,hint,labels:o,correct:o.indexOf(right),cls:'jp',ans:`${it.toks.join(' ')} = ${it.de}`};}}
+  return{it,show,hint,labels:opts.map(lab),correct:opts.indexOf(it),cls,ans,audio};
 }
 
 // ---------- Welt ----------
@@ -3059,12 +3073,15 @@ const monMono=sh=>S.adv&&S.adv.mono?'filter:grayscale(1) contrast(1.2);':sh?'fil
 function advShiny(o){const a0=getArea(S.adv.area),f=(a0&&a0.shx)||1;if(Math.random()<(S.adv.qi&&S.adv.qi.charm?1/500:1/1000)*f)o.sh=1;return o;}
 function monIco(i,px,sh){const u=monSrc(i);return u?`<img class="pxmon" src="${u}" style="height:${px}px;width:auto;display:inline-block;vertical-align:middle;${monMono(sh)}" alt="">`:`<span style="font-size:${Math.round(px*.85)}px">${MON[i].emo}</span>`;}
 const monFace=(o,mine)=>{const i=midx(o),u=monSrc(i);if(u){const r=MRECT[i],L=o.fam>=50,k=Math.min(mine?1.9:1.7,(L?180:150)/r[2],(L?130:100)/r[3]);return `<span class="btemo"><img class="pxmon" src="${u}" style="width:${Math.round(r[2]*k)}px;height:${Math.round(r[3]*k)}px;${monMono(o.sh)}" alt=""></span>${o.sh?'<span style="position:absolute;top:-6px;right:0;font-size:18px">✨</span>':''}`;}const m=monInfo(o),sz=72+o.st*16;return `<span class="btemo"><img class="pxmon" src="${pixEmojiGB(m.emo,32)}" style="width:${sz}px;height:${sz}px" alt=""></span>${o.st===2?`<img class="crown pxmon" src="${pixEmojiGB('👑',16)}" alt="">`:''}`;};
+function advTimer(B,q){if(S.adv.notimer)return '';if(B._tq!==q){B._tq=q;B._t0=performance.now();clearInterval(B._ti);const lim=(Math.max(10,20-advDiff())+(q.long?12:0))*1000;B._tl=lim;
+    B._ti=setInterval(()=>{if(!AV||AV.battle!==B||B.q!==q||B.busy){clearInterval(B._ti);return;}const f=1-(performance.now()-B._t0)/lim,el=$('#qtbar');if(el){el.style.width=Math.max(0,f*100)+'%';el.style.background=f<.3?'#E0503A':f<.6?'#E0A526':'#4CAF50';}if(f<=0){clearInterval(B._ti);toast('⏰ Zu langsam!');advAnswer(-1);}},100);}
+  const f=Math.max(0,1-(performance.now()-B._t0)/B._tl);return `<div style="height:6px;background:#0003;border-radius:4px;margin:4px 2px;overflow:hidden"><div id="qtbar" style="height:100%;width:${f*100}%;background:#4CAF50;border-radius:4px"></div></div>`;}
 function advBRender(){
   const B=AV.battle,A=S.adv;if(!B)return;setPal(getArea(A.area));const me=advMe(),foe=B.team[Math.min(B.foeI,B.team.length-1)];const q=B.q;
   let ctl='';
   if(B.mode==='menu'&&!B.busy)ctl=`<div class="opts"><button class="opt" data-act="advwrite" style="grid-column:1/-1;background:#FFF4D6">✍️ Schreib-Attacke · doppelter Schaden</button><button class="opt" data-act="advatk">⚔️ Angriff</button><button class="opt" data-act="advswitch">🔄 Wechseln</button>
     <button class="opt" data-act="advitem">🎒 Items</button>${B.wild?`<button class="opt" data-act="advrun">🏃 Fliehen</button>`:`<button class="opt" disabled style="opacity:.4">🏃 –</button>`}</div>`;
-  else if((B.mode==='q'||B.mode==='catch'||B.mode==='def')&&q&&!B.busy)ctl=`<div class="opts">${q.labels.map((l,i)=>`<button class="opt ${q.cls}" style="${String(l).length>8?'font-size:15px':''}" data-act="advans" data-i="${i}">${l}</button>`).join('')}</div>`;
+  else if((B.mode==='q'||B.mode==='catch'||B.mode==='def')&&q&&!B.busy)ctl=advTimer(B,q)+`<div class="opts">${q.labels.map((l,i)=>`<button class="opt ${q.cls}" style="${String(l).length>8?'font-size:15px':''}" data-act="advans" data-i="${i}">${l}</button>`).join('')}</div>`;
   else ctl='<div class="opts" style="visibility:hidden"><button class="opt">.</button></div>';
   const mk=me?A.party.indexOf(me)+':'+me.fam+':'+me.st:'',fk=B.foeI+':'+(foe?foe.fam+':'+foe.st:''),meEnter=B._mk!==mk,foeEnter=B._fk!==fk;B._mk=mk;B._fk=fk;
   const cnt=B.wild?'':`<div class="small" style="text-align:center">${B.team.map((m,i)=>i<B.foeI?'⚫':'🔴').join(' ')}</div>`;
@@ -3086,7 +3103,7 @@ function advAnswer(i){const B=AV.battle,A=S.adv;if(!B||B.busy||!B.q)return;const
       save();sfx('lvl');B.log=`🎉 Gefangen! <b class="jp">${m.jp}</b> (${m.ro}) = ${m.de}.${where}`;advBRender();setTimeout(()=>{if(AV.battle&&AV.battle.tok===tok)advEnd(true);},2200);}
     else{B.log=`✓ Richtig! <b class="jp">${q.ans}</b> – aber ${monInfo(foe).jp} hat sich befreit!`;advBRender();advFoeTurn(tok,.5);}
     return;}
-  if(ok){dmHit('q');B.combo++;const crit=B.combo>=3&&Math.random()<.4,e=effMul(monInfo(me).el,monInfo(foe).el),dmg=Math.max(3,Math.round(monAtk(me)*(0.88+Math.random()*.24)*e*(crit?1.5:1)));
+  if(ok){dmHit('q');B.combo++;const crit=B.combo>=3&&Math.random()<.4,e=effMul(monInfo(me).el,monInfo(foe).el),dmg=Math.max(3,Math.round(monAtk(me)*.85*(0.88+Math.random()*.24)*e*(crit?1.5:1)));
     foe.hp-=dmg;if(me.hold==='suzu')me.hp=Math.min(monMax(me),me.hp+Math.ceil(monMax(me)*.06));B.log=`✓ <b class="jp">${q.ans}</b><br>${monInfo(me).jp} greift an! −${dmg}${e>1?' · <b>Sehr effektiv!</b>':e<1?' · nicht sehr effektiv…':''}${crit?' · <b>Volltreffer!</b>':''}`;
     sfx('ok');B.mode='menu';advBRender();btLunge('btme');advFx(monInfo(me).el,'btfoe');setTimeout(()=>btFx('btfoe','−'+dmg,crit?'#E0A526':'#fff'),380);if([3,5,10].includes(B.combo))buddy(B.combo);
     setTimeout(()=>{if(!AV.battle||AV.battle.tok!==tok)return;if(foe.hp<=0)advFoeDown();else{advFoeTurn(tok,1);}},1100);}
@@ -3096,7 +3113,7 @@ function advFoeTurn(tok,mul){const B=AV.battle;
   setTimeout(()=>{if(!AV.battle||AV.battle.tok!==tok)return;const foe=B.team[B.foeI];if(!foe||foe.hp<=0)return;B.defMul=mul;B.q=advQ(B.t);B.mode='def';B.busy=false;advBRender();btLunge('btfoe');},1300);}
 function advDefend(ok){const B=AV.battle,tok=B.tok,me=advMe(),foe=B.team[B.foeI],q=B.q;B.busy=true;
   if(ok){dmHit('q');B.log=`✓ <b class="jp">${q.ans}</b><br>🛡️ Abgewehrt! ${monInfo(me).jp} weicht der Attacke aus.`;sfx('ok');B.mode='menu';advBRender();const el=$('#btme');if(el){el.classList.remove('dodge');void el.offsetWidth;el.classList.add('dodge');}}
-  else{const e=effMul(monInfo(foe).el,monInfo(me).el),dmg=Math.max(2,Math.round((5+foe.lv*1.55+foe.st*3)*e*(B.defMul||1)*(me.hold==='omamori'?.75:1)*(0.85+Math.random()*.3)));me.hp=Math.max(0,me.hp-dmg);B.combo=0;
+  else{const e=effMul(monInfo(foe).el,monInfo(me).el),dmg=Math.max(3,Math.round((6+foe.lv*1.9+foe.st*4)*e*(B.defMul||1)*(me.hold==='omamori'?.75:1)*(0.85+Math.random()*.3)));me.hp=Math.max(0,me.hp-dmg);B.combo=0;
     B.log=`✗ Richtig wäre: <b class="jp">${q.ans}</b><br>${monInfo(foe).jp} trifft! −${dmg}${e>1?' · Sehr effektiv!':''}`;sfx('bad');B.mode='menu';advBRender();advFx(monInfo(foe).el,'btme');setTimeout(()=>btFx('btme','−'+dmg,'#FF8A7A'),300);}
   save();
   setTimeout(()=>{if(!AV.battle||AV.battle.tok!==tok)return;B.busy=false;
@@ -3139,7 +3156,7 @@ function advMenu(){const A=S.adv;const n=Object.keys(A.caught).length,s=Object.k
   <button class="ghost" data-act="advbag">🎒 Tasche</button><button class="ghost" data-act="advnotes">📜 Notizbuch</button><button class="ghost" data-act="advworld">🗺️ Karte</button><button class="ghost" data-act="advteam">🐾 Team (${A.party.length}/6)</button><button class="ghost" data-act="advdex">📖 Zukan 図鑑 (${n}/153 gefangen · ${s} gesehen)</button>
   <button class="ghost" data-act="advbadges">🎖️ Siegel (${A.badges.length}/8)</button><button class="ghost" data-act="advbox">📦 Lager (${A.box.length})</button>
   <button class="ghost" data-act="advcap">🧢 Outfit: ${CAPN[S.adv.cap||'red']} (${advCaps().length}/${Object.keys(CAPI).length})</button><button class="ghost" data-act="advmusic">🎵 Musik ${S.adv.music===false?'einschalten':'ausschalten'}</button>
-  <button class="ghost" data-act="advmono">🎨 ${S.adv.mono?'Farben einschalten':'Klassisch in Graustufen'}</button>
+  <button class="ghost" data-act="advtimer">⏱️ Zeitlimit im Kampf: ${S.adv.notimer?'aus':'an'}</button><button class="ghost" data-act="advmono">🎨 ${S.adv.mono?'Farben einschalten':'Klassisch in Graustufen'}</button>
   <button class="ghost" data-act="advhelp">❓ Hilfe</button><button class="primary" data-act="close">Weiterspielen</button>`);}
 function advDex(){const A=S.adv;modal(`<h3>📖 図鑑 Zukan</h3><p class="muted small">チビ = Knirps (Stufe 1) · ohne Zusatz = Stufe 2 · 〜オウ (王) = König (Stufe 3). Entwicklung bei Level ${EVO[0]} und ${EVO[1]}.</p>
   <div class="dexg">${MON.map((m,i)=>{const c=A.caught[i],s=A.seen[i];return `<div class="dexc ${c?'c':''}" title="${m.de}"><small>${String(m.no).padStart(3,'0')}</small><span>${s?monIco(i,30):'❔'}</span>${A.shiny&&A.shiny[i]?'<small style="position:absolute;top:2px;right:4px">✨</small>':''}<b class="jp">${s?m.jp:'？？？'}</b></div>`;}).join('')}</div><button class="primary" data-act="close">Schließen</button>`);}
@@ -3703,6 +3720,8 @@ const ADV_ACT={
   advbox:()=>advBox(),
   advboxpick:b=>{const A=S.adv,i=+b.dataset.i;if(A.party.length>=6)return advBoxSwap(i);const m=A.box.splice(i,1)[0];A.party.push(m);m.hp=monMax(m);save();sfx('ok');toast(monInfo(m).jp+' ist jetzt im Team');advBox();},
   advdep:b=>advDeposit(+b.dataset.i),
+  advhear:()=>{const q=(AV&&AV.battle&&AV.battle.q)||(AV&&AV.qz&&AV.qz.q);if(!q||!q.audio)return;if(Array.isArray(q.audio))dlgPlay(q.audio);else speak(q.audio);},
+  advtimer:()=>{S.adv.notimer=!S.adv.notimer;save();advMenu();},
   advboxsw:b=>{const A=S.adv,i=+b.dataset.i,j=+b.dataset.j,m=A.box[i],o=A.party[j];m.hp=monMax(m);A.party[j]=m;A.box[i]=o;save();sfx('ok');toast(`${monInfo(m).jp} ⇄ ${monInfo(o).jp}`);advBox();},
   advstart:b=>{const A=S.adv,f=+b.dataset.f,m=mkMon(f,5);A.party=[m];A.starter=f;A.caught[f*3]=true;A.seen[f*3]=true;save();closeModal();sfx('lvl');
     advSay([[`${MONF(f,0).jp} が なかまに なった！`,`${MONF(f,0).jp} (${MONF(f,0).ro}) ist jetzt dein Partner! (なかま = Gefährte)`],['ハナ','Hier hast du 5 おふだ zum Fangen. Im hohen Gras im Norden warten wilde Schreibmon. Viel Glück!']]);},
